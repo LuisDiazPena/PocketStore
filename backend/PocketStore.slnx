@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PocketStore.Domain/PocketStore.Domain.csproj" />
+    <Project Path="src/PocketStore.Application/PocketStore.Application.csproj" />
+    <Project Path="src/PocketStore.Infrastructure/PocketStore.Infrastructure.csproj" />
+    <Project Path="src/PocketStore.WebApi/PocketStore.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PocketStore.Domain.Tests/PocketStore.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

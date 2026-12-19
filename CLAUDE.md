@@ -49,3 +49,6 @@ If behind schedule, cut in this order and log it: (1) Phase 9 reviews/ratings (a
 
 ## Commands
 Keep this section updated as projects are created (build, test, migrate, run API, run web).
+- Dev DB: copy `.env.example` to `.env`, set `MSSQL_SA_PASSWORD`, then `docker compose up -d db`
+- Backend build: `cd backend && dotnet build PocketStore.slnx`
+- Backend test: `cd backend && dotnet test` (Microsoft.Testing.Platform runner via `backend/global.json`)

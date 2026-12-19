@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.local.json
+secrets.json
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/

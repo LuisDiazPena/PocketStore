@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>pocketstore-webapi</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PocketStore.Application\PocketStore.Application.csproj" />
+    <!-- Composition root only: controllers must depend on Application abstractions. -->
+    <ProjectReference Include="..\PocketStore.Infrastructure\PocketStore.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
