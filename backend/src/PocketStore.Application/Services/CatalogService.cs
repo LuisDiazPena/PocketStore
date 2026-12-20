@@ -23,8 +23,8 @@ public sealed class CatalogService(ICatalogQueries catalog, ICategoryRepository 
         {
             Q = string.IsNullOrWhiteSpace(request.Q) ? null : request.Q.Trim(),
             Sort = ProductSort.All.Contains(request.Sort ?? string.Empty) ? request.Sort : ProductSort.Relevance,
-            Brands = request.Brands.Where(b => !string.IsNullOrWhiteSpace(b)).Select(b => b.Trim()).Distinct().ToList(),
-            VendorIds = request.VendorIds.Distinct().ToList(),
+            Brands = request.Brands.Where(b => !string.IsNullOrWhiteSpace(b)).Select(b => b.Trim()).Distinct().ToArray(),
+            VendorIds = request.VendorIds.Distinct().ToArray(),
             Page = page,
             PageSize = pageSize,
         };

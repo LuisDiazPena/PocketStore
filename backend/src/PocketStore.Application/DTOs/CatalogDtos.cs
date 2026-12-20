@@ -30,11 +30,11 @@ public sealed record ProductSearchRequest
     /// <summary>Gets the maximum price (DOP) of the cheapest active variant.</summary>
     public decimal? MaxPrice { get; init; }
 
-    /// <summary>Gets the brand filter (any of).</summary>
-    public IReadOnlyList<string> Brands { get; init; } = [];
+    /// <summary>Gets the brand filter (any of). An array, because MVC does not bind query lists into a pre-initialized read-only list.</summary>
+    public string[] Brands { get; init; } = [];
 
     /// <summary>Gets the vendor filter (any of).</summary>
-    public IReadOnlyList<Guid> VendorIds { get; init; } = [];
+    public Guid[] VendorIds { get; init; } = [];
 
     /// <summary>Gets a value indicating whether only products with stock are returned.</summary>
     public bool InStock { get; init; }

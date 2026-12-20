@@ -10,8 +10,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 3 | Application & Security | Done (2026-12-20) |
 | 4 | WebApi | Done (2026-12-20) |
 | 5 | Frontend base | Done (2026-12-20) |
-| 6 | Shopping views | Next |
-| 7 | Vendor & Admin panels | Pending |
+| 6 | Shopping views | Done (2026-12-20) |
+| 7 | Vendor & Admin panels | Next |
 | 8 | Deployment & hardening | Pending |
 | 9 | Reviews & ratings (optional) | Pending |
 
@@ -53,9 +53,17 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - Guest cart (localStorage) + merge on customer login, minimal cart page (server/guest).
 - Tests: 31 vitest (money, guest cart, single-flight, axios 401/refresh/retry/logout, schemas, returnTo). Verified live through the Vite proxy against the API (throwaway SQL container, generated credentials): login sets `ps_rt` (Path=/api/auth, Secure), me OK, refresh without header 400, with header 200 + rotated cookie, merge adds the guest units, logout 204 clears the cookie. No browser E2E run.
 
-## Next (Phase 6)
-- Home (hero + category/deal grids), Results (filters, sort, pagination in the URL), PDP (gallery, variants, Buy Box adding to the server or guest cart with snapshot, specs, vendor, "No reviews yet"), cart totals, Checkout (address, coupon quote, mock payment, Idempotency-Key), Confirmation, My Orders + timeline + cancel, Wishlist.
-- Replace the Phase 5 placeholders (D-057) and lazy-load routes (bundle 624 kB; Vite warns above 500 kB).
+### Phase 6
+- Home (hero + free-shipping banner, category grid with subcategories, "new arrivals" and "lowest prices" grids), Results (`/search`: price/brand/vendor/availability filters, sort, pagination, all in the URL, D-058), PDP (`/p/:slug`: gallery, variant picker, Buy Box with qty/stock/Add to Cart/Buy Now for server or guest cart, specs, vendor card, wishlist toggle, "No reviews yet").
+- Cart with server subtotal + Proceed to checkout; Checkout (address pick/create, coupon checked through the quote, mock card with Luhn/expiry validation or COD, per-vendor breakdown, server totals in DOP/USD, Idempotency-Key per attempt D-060); Confirmation; My Orders (paginated) + detail (ship-to, payment, per-vendor progress bar, timeline, customer cancel); Wishlist.
+- Lazy routes + `react-vendor` chunk (largest app chunk 145 kB, no size warning, D-063). ES/EN keys at parity. 42 vitest tests (search params, idempotency key, card schema/Luhn).
+- Backend fix: brand/vendor filters were never bound (D-059) + regression HTTP test. 123 backend tests green.
+- Verified through the Vite proxy against the API (throwaway SQL container, generated credentials) with the exact requests the UI builds: search filters/sort, PDP/404, merge + add to cart (2 vendors), wishlist add/list/remove, create address, quote DOP/USD, bad coupon 400, BIENVENIDO10, declined card 402, card order in USD with coupon, idempotent replay, cart emptied, COD order Pending, my orders, detail timeline, cancel + 409 on repeat. All SPA routes/modules served. No browser E2E run (no browser automation available).
+
+## Next (Phase 7)
+- Vendor panel: dashboard, own products CRUD (variants, images by allowlisted URL, specs), stock PATCH, own VendorOrders with status changes.
+- Admin panel: vendor approve/suspend/reject, category tree CRUD, coupons CRUD, store settings, metrics (GMV, orders by status, top products, pending vendors).
+- Replace the vendor/admin placeholders (D-057); lazy-load those routes too.
 
 ## Known issues / risks
 - Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.
@@ -63,6 +71,7 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - The auth rate limit (5/min per IP) also counts refresh: a signed-in user reloading more than ~5 times a minute gets 429 on the startup refresh and appears signed out.
 - Running the API needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*` in Phase 8.
 - Local `dotnet run` against the compose DB failed with a SQL connection timeout (port 127.0.0.1:1433 reachable, DB healthy): the `ConnectionStrings:Default` user-secret probably does not match `.env` (host/port/password), or `localhost` resolves to IPv6 while compose binds 127.0.0.1 only. The agent cannot read secrets; re-run the user-secrets command from CLAUDE.md (now uses `127.0.0.1`).
+- No browser-level E2E test of the UI exists; a manual click-through in ES/EN and DOP/USD is recommended before delivery.
 - OpenAPI document has no Bearer security scheme yet (Scalar needs the token pasted manually); optional polish.
 - No .NET 10 SDK installed; .NET 11 SDK builds `net10.0` (D-001).
 - SQL Server image uses the floating `2022-latest` tag; pin a CU tag in Phase 8 (D-014).

@@ -50,12 +50,12 @@ internal sealed class CatalogQueries(PocketStoreDbContext db) : ICatalogQueries
         }
 
         var facets = await BuildFacetsAsync(query, cancellationToken);
-        if (request.Brands.Count > 0)
+        if (request.Brands.Length > 0)
         {
             query = query.Where(p => request.Brands.Contains(p.Brand));
         }
 
-        if (request.VendorIds.Count > 0)
+        if (request.VendorIds.Length > 0)
         {
             query = query.Where(p => request.VendorIds.Contains(p.VendorId));
         }

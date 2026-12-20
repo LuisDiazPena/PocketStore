@@ -21,4 +21,10 @@ export const queryKeys = {
   publicSettings: ['settings', 'public'] as const,
   addresses: ['account', 'addresses'] as const,
   cart: ['cart'] as const,
+  search: (query: string) => ['products', 'search', query] as const,
+  product: (slug: string) => ['products', 'detail', slug] as const,
+  wishlist: ['wishlist'] as const,
+  orders: (page: number) => ['orders', 'mine', page] as const,
+  order: (id: string) => ['orders', 'detail', id] as const,
+  ordersRoot: ['orders'] as const,
 };

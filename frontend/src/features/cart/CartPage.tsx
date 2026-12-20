@@ -42,7 +42,7 @@ function QuantitySelect({ row, onChange, label }: { row: Row; onChange: (q: numb
   );
 }
 
-/** Cart page; the full checkout flow arrives in Phase 6. */
+/** Cart page for the server cart (customers) or the guest cart, with the way into checkout. */
 export function CartPage() {
   const { t } = useTranslation();
   const money = useMoney();
@@ -61,7 +61,9 @@ export function CartPage() {
         ? guest.lines.map((l) => ({ ...l.snapshot, variantId: l.variantId, quantity: l.quantity, maxQuantity: MAX_LINE_QUANTITY, isAvailable: true }))
         : [];
   const count = rows.reduce((sum, r) => sum + r.quantity, 0);
-  const subtotal = rows.reduce((sum, r) => sum + r.unitPrice * r.quantity, 0);
+  // The server subtotal is authoritative; guest prices are display snapshots (D-055).
+  const subtotal = serverCart.data && mode === 'server' ? serverCart.data.subtotal : rows.reduce((sum, r) => sum + r.unitPrice * r.quantity, 0);
+  const hasUnavailable = rows.some((r) => !r.isAvailable);
 
   const changeQuantity = (variantId: string, quantity: number) =>
     mode === 'server' ? setQuantity.mutate({ variantId, quantity }) : guest.setQuantity(variantId, quantity);
@@ -114,9 +116,20 @@ export function CartPage() {
         </ul>
       )}
       {rows.length > 0 && (
-        <p className="border-t border-navy-700/15 pt-3 text-right text-lg">
-          {t('cart.subtotal', { count })} <span className="font-semibold">{money(subtotal)}</span>
-        </p>
+        <div className="flex flex-col items-end gap-3 border-t border-navy-700/15 pt-3">
+          <p className="text-lg">
+            {t('cart.subtotal', { count })} <span className="font-semibold">{money(subtotal)}</span>
+          </p>
+          {hasUnavailable && <p className="text-sm text-red-700">{t('cart.removeUnavailable')}</p>}
+          <Link
+            to={mode === 'server' ? '/checkout' : '/login?returnTo=%2Fcheckout'}
+            aria-disabled={hasUnavailable}
+            onClick={(e) => hasUnavailable && e.preventDefault()}
+            className={`rounded-full border border-accent-600/40 bg-accent-400 px-6 py-2 text-sm font-medium text-navy-950 shadow-sm hover:bg-accent-500 ${hasUnavailable ? 'pointer-events-none opacity-60' : ''}`}
+          >
+            {t('cart.proceedToCheckout')}
+          </Link>
+        </div>
       )}
     </section>
   );

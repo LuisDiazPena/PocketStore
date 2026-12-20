@@ -1,5 +1,7 @@
 {
-  "brand": { "tagline": "Everything you need, in your pocket" },
+  "brand": {
+    "tagline": "Everything you need, in your pocket"
+  },
   "header": {
     "deliverTo": "Deliver to",
     "deliverToGuest": "Dominican Republic",
@@ -86,7 +88,11 @@
   "home": {
     "title": "Welcome to PocketStore",
     "subtitle": "Shop from many vendors in a single cart.",
-    "shopNow": "Browse categories"
+    "shopNow": "Browse categories",
+    "newArrivals": "New arrivals",
+    "deals": "Lowest prices",
+    "seeMore": "See more",
+    "freeShipping": "Free shipping on vendor orders over {{amount}}"
   },
   "cart": {
     "title": "Shopping cart",
@@ -97,9 +103,179 @@
     "quantity": "Quantity",
     "remove": "Remove",
     "unavailable": "Unavailable",
-    "loadError": "The cart could not be loaded."
+    "loadError": "The cart could not be loaded.",
+    "proceedToCheckout": "Proceed to checkout",
+    "removeUnavailable": "Remove unavailable items to continue."
   },
-  "notFound": { "title": "Page not found", "text": "The page you are looking for does not exist." },
-  "placeholder": { "title": "Coming soon", "text": "This section arrives in a later phase." },
-  "panel": { "vendorTitle": "Vendor panel", "adminTitle": "Admin panel" }
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist."
+  },
+  "placeholder": {
+    "text": "This section arrives in a later phase."
+  },
+  "panel": {
+    "vendorTitle": "Vendor panel",
+    "adminTitle": "Admin panel"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "Page {{page}} of {{pages}}"
+  },
+  "search": {
+    "filters": "Filters",
+    "price": "Price ({{currency}})",
+    "minPrice": "Min",
+    "maxPrice": "Max",
+    "go": "Go",
+    "inStockOnly": "In stock only",
+    "brand": "Brand",
+    "vendor": "Seller",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "for": "for",
+    "in": "in",
+    "sortBy": "Sort by",
+    "sort_relevance": "Featured",
+    "sort_price_asc": "Price: low to high",
+    "sort_price_desc": "Price: high to low",
+    "sort_newest": "Newest arrivals",
+    "empty": "No products match your search. Try removing some filters.",
+    "error": "The search could not be loaded."
+  },
+  "product": {
+    "soldBy": "Sold by {{vendor}}",
+    "from": "from",
+    "noReviews": "No reviews yet",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "lowStock_one": "Only {{count}} left in stock",
+    "lowStock_other": "Only {{count}} left in stock",
+    "brand": "Brand",
+    "variant": "Option",
+    "about": "About this item",
+    "specifications": "Specifications",
+    "reviews": "Customer reviews",
+    "vendorProducts": "More from this seller",
+    "breadcrumb": "Breadcrumb",
+    "gallery": "Product images",
+    "showImage": "Show image {{index}}",
+    "buyBox": "Purchase options",
+    "taxNote": "Price excludes tax; shipping calculated at checkout.",
+    "addToCart": "Add to cart",
+    "buyNow": "Buy now",
+    "added": "Added to your cart.",
+    "goToCart": "Go to cart",
+    "notEnoughStock": "Not enough stock for that quantity.",
+    "cannotShop": "Vendor and admin accounts cannot buy. Sign in with a customer account to shop.",
+    "addToWishlist": "Add to wishlist",
+    "inWishlist": "In your wishlist",
+    "loadError": "The product could not be loaded."
+  },
+  "amounts": {
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "tax": "Tax",
+    "total": "Total",
+    "free": "Free",
+    "vendorTotal": "Seller total",
+    "orderTotal": "Order total"
+  },
+  "address": {
+    "fullName": "Full name",
+    "phone": "Phone",
+    "line1": "Address",
+    "line2": "Apartment, suite, etc. (optional)",
+    "city": "City",
+    "province": "Province",
+    "postalCode": "Postal code (optional)",
+    "makeDefault": "Make this my default address",
+    "save": "Use this address",
+    "cancel": "Cancel",
+    "add": "Add a new address",
+    "default": "Default"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "addressStep": "Shipping address",
+    "paymentStep": "Payment method",
+    "reviewStep": "Review items and shipping",
+    "summary": "Order summary",
+    "coupon": "Coupon code",
+    "apply": "Apply",
+    "couponApplied": "Coupon {{code}} applied",
+    "couponInvalid": "This coupon cannot be applied to your order.",
+    "calculating": "Calculating…",
+    "placeOrder": "Place your order",
+    "disclaimer": "Academic demo: no real payment is made. The server recalculates every amount.",
+    "method_MockCard": "Card (simulated)",
+    "method_CashOnDelivery": "Cash on delivery",
+    "codNote": "Pay in cash when each seller delivers. Your order stays pending until then.",
+    "cardNumber": "Card number",
+    "cardHolder": "Name on card",
+    "expiry": "Expiration",
+    "month": "Month",
+    "year": "Year",
+    "cvv": "Security code",
+    "cardHint": "Demo: 4242 4242 4242 4242 is approved; numbers ending in 0002 are declined.",
+    "cardInvalid": "Enter a valid card number.",
+    "cvvInvalid": "Enter 3 or 4 digits.",
+    "cardExpired": "The card has expired.",
+    "declined": "Your card was declined. Nothing was charged; try another card.",
+    "conflict": "Some items or the coupon are no longer available in that quantity. Nothing was charged; review your cart.",
+    "reviewCart": "Review cart",
+    "addressLoadError": "Your addresses could not be loaded.",
+    "keepShopping": "Continue shopping",
+    "qty_one": "Qty: {{count}}",
+    "qty_other": "Qty: {{count}}",
+    "settledInDop": "Charged in Dominican pesos: {{total}}"
+  },
+  "confirmation": {
+    "titlePaid": "Order placed, thank you!",
+    "titlePending": "Order placed: pay on delivery",
+    "text_one": "Order {{number}} was split into {{count}} seller shipment.",
+    "text_other": "Order {{number}} was split into {{count}} seller shipments."
+  },
+  "orders": {
+    "title": "Your orders",
+    "detailTitle": "Order details",
+    "back": "Back to orders",
+    "placed": "Order placed",
+    "number": "Order #",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "viewDetail": "View order details",
+    "empty": "You have no orders yet.",
+    "loadError": "Your orders could not be loaded.",
+    "shipTo": "Ship to",
+    "payment": "Payment",
+    "timeline": "Status history",
+    "progress": "Shipment progress",
+    "cancel": "Cancel this shipment",
+    "cancelConfirm": "Cancel the items sold by {{vendor}}? Stock is released and any card payment refunded.",
+    "cancelConflict": "This shipment can no longer be cancelled."
+  },
+  "status": {
+    "Pending": "Pending",
+    "Paid": "Paid",
+    "Preparing": "Preparing",
+    "Shipped": "Shipped",
+    "Delivered": "Delivered",
+    "Cancelled": "Cancelled",
+    "Processing": "Processing",
+    "Completed": "Completed",
+    "payment_Pending": "Payment pending",
+    "payment_Paid": "Paid",
+    "payment_Failed": "Payment failed",
+    "payment_Refunded": "Refunded"
+  },
+  "wishlist": {
+    "title": "Your wishlist",
+    "empty": "Your wishlist is empty.",
+    "remove": "Remove",
+    "loadError": "The wishlist could not be loaded."
+  }
 }

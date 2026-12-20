@@ -1,5 +1,7 @@
 {
-  "brand": { "tagline": "Todo lo que necesitas, en tu bolsillo" },
+  "brand": {
+    "tagline": "Todo lo que necesitas, en tu bolsillo"
+  },
   "header": {
     "deliverTo": "Enviar a",
     "deliverToGuest": "República Dominicana",
@@ -86,7 +88,11 @@
   "home": {
     "title": "Bienvenido a PocketStore",
     "subtitle": "Compra a muchos vendedores en un solo carrito.",
-    "shopNow": "Explorar categorías"
+    "shopNow": "Explorar categorías",
+    "newArrivals": "Novedades",
+    "deals": "Precios más bajos",
+    "seeMore": "Ver más",
+    "freeShipping": "Envío gratis en pedidos por vendedor desde {{amount}}"
   },
   "cart": {
     "title": "Carrito",
@@ -97,9 +103,179 @@
     "quantity": "Cantidad",
     "remove": "Eliminar",
     "unavailable": "No disponible",
-    "loadError": "No se pudo cargar el carrito."
+    "loadError": "No se pudo cargar el carrito.",
+    "proceedToCheckout": "Proceder al pago",
+    "removeUnavailable": "Elimina los artículos no disponibles para continuar."
   },
-  "notFound": { "title": "Página no encontrada", "text": "La página que buscas no existe." },
-  "placeholder": { "title": "Próximamente", "text": "Esta sección llega en una próxima fase." },
-  "panel": { "vendorTitle": "Panel de vendedor", "adminTitle": "Panel de administración" }
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que buscas no existe."
+  },
+  "placeholder": {
+    "text": "Esta sección llega en una próxima fase."
+  },
+  "panel": {
+    "vendorTitle": "Panel de vendedor",
+    "adminTitle": "Panel de administración"
+  },
+  "pagination": {
+    "label": "Paginación",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "position": "Página {{page}} de {{pages}}"
+  },
+  "search": {
+    "filters": "Filtros",
+    "price": "Precio ({{currency}})",
+    "minPrice": "Mín",
+    "maxPrice": "Máx",
+    "go": "Ir",
+    "inStockOnly": "Solo disponibles",
+    "brand": "Marca",
+    "vendor": "Vendedor",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "for": "para",
+    "in": "en",
+    "sortBy": "Ordenar por",
+    "sort_relevance": "Destacados",
+    "sort_price_asc": "Precio: menor a mayor",
+    "sort_price_desc": "Precio: mayor a menor",
+    "sort_newest": "Más recientes",
+    "empty": "Ningún producto coincide con tu búsqueda. Prueba quitando filtros.",
+    "error": "No se pudo cargar la búsqueda."
+  },
+  "product": {
+    "soldBy": "Vendido por {{vendor}}",
+    "from": "desde",
+    "noReviews": "Sin reseñas aún",
+    "outOfStock": "Agotado",
+    "inStock": "Disponible",
+    "lowStock_one": "Solo queda {{count}} en stock",
+    "lowStock_other": "Solo quedan {{count}} en stock",
+    "brand": "Marca",
+    "variant": "Opción",
+    "about": "Acerca de este artículo",
+    "specifications": "Especificaciones",
+    "reviews": "Reseñas de clientes",
+    "vendorProducts": "Más de este vendedor",
+    "breadcrumb": "Ruta de navegación",
+    "gallery": "Imágenes del producto",
+    "showImage": "Mostrar imagen {{index}}",
+    "buyBox": "Opciones de compra",
+    "taxNote": "Precio sin impuestos; el envío se calcula al pagar.",
+    "addToCart": "Agregar al carrito",
+    "buyNow": "Comprar ahora",
+    "added": "Agregado a tu carrito.",
+    "goToCart": "Ir al carrito",
+    "notEnoughStock": "No hay suficiente stock para esa cantidad.",
+    "cannotShop": "Las cuentas de vendedor y administrador no pueden comprar. Inicia sesión con una cuenta de cliente.",
+    "addToWishlist": "Agregar a la lista de deseos",
+    "inWishlist": "En tu lista de deseos",
+    "loadError": "No se pudo cargar el producto."
+  },
+  "amounts": {
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "shipping": "Envío",
+    "tax": "Impuestos",
+    "total": "Total",
+    "free": "Gratis",
+    "vendorTotal": "Total del vendedor",
+    "orderTotal": "Total del pedido"
+  },
+  "address": {
+    "fullName": "Nombre completo",
+    "phone": "Teléfono",
+    "line1": "Dirección",
+    "line2": "Apartamento, suite, etc. (opcional)",
+    "city": "Ciudad",
+    "province": "Provincia",
+    "postalCode": "Código postal (opcional)",
+    "makeDefault": "Usar como dirección predeterminada",
+    "save": "Usar esta dirección",
+    "cancel": "Cancelar",
+    "add": "Agregar una dirección nueva",
+    "default": "Predeterminada"
+  },
+  "checkout": {
+    "title": "Pagar",
+    "addressStep": "Dirección de envío",
+    "paymentStep": "Método de pago",
+    "reviewStep": "Revisar artículos y envío",
+    "summary": "Resumen del pedido",
+    "coupon": "Código de cupón",
+    "apply": "Aplicar",
+    "couponApplied": "Cupón {{code}} aplicado",
+    "couponInvalid": "Este cupón no se puede aplicar a tu pedido.",
+    "calculating": "Calculando…",
+    "placeOrder": "Realizar pedido",
+    "disclaimer": "Demo académica: no se realiza ningún cobro real. El servidor recalcula todos los montos.",
+    "method_MockCard": "Tarjeta (simulada)",
+    "method_CashOnDelivery": "Pago contra entrega",
+    "codNote": "Paga en efectivo cuando cada vendedor entregue. Tu pedido queda pendiente hasta entonces.",
+    "cardNumber": "Número de tarjeta",
+    "cardHolder": "Nombre en la tarjeta",
+    "expiry": "Vencimiento",
+    "month": "Mes",
+    "year": "Año",
+    "cvv": "Código de seguridad",
+    "cardHint": "Demo: 4242 4242 4242 4242 se aprueba; los números que terminan en 0002 se rechazan.",
+    "cardInvalid": "Introduce un número de tarjeta válido.",
+    "cvvInvalid": "Introduce 3 o 4 dígitos.",
+    "cardExpired": "La tarjeta está vencida.",
+    "declined": "Tu tarjeta fue rechazada. No se cobró nada; prueba con otra tarjeta.",
+    "conflict": "Algunos artículos o el cupón ya no están disponibles en esa cantidad. No se cobró nada; revisa tu carrito.",
+    "reviewCart": "Revisar carrito",
+    "addressLoadError": "No se pudieron cargar tus direcciones.",
+    "keepShopping": "Seguir comprando",
+    "qty_one": "Cant.: {{count}}",
+    "qty_other": "Cant.: {{count}}",
+    "settledInDop": "Se cobra en pesos dominicanos: {{total}}"
+  },
+  "confirmation": {
+    "titlePaid": "¡Pedido realizado, gracias!",
+    "titlePending": "Pedido realizado: pago contra entrega",
+    "text_one": "El pedido {{number}} se dividió en {{count}} envío por vendedor.",
+    "text_other": "El pedido {{number}} se dividió en {{count}} envíos por vendedor."
+  },
+  "orders": {
+    "title": "Tus pedidos",
+    "detailTitle": "Detalles del pedido",
+    "back": "Volver a pedidos",
+    "placed": "Pedido realizado",
+    "number": "Pedido n.º",
+    "items_one": "{{count}} artículo",
+    "items_other": "{{count}} artículos",
+    "viewDetail": "Ver detalles del pedido",
+    "empty": "Aún no tienes pedidos.",
+    "loadError": "No se pudieron cargar tus pedidos.",
+    "shipTo": "Enviar a",
+    "payment": "Pago",
+    "timeline": "Historial de estados",
+    "progress": "Progreso del envío",
+    "cancel": "Cancelar este envío",
+    "cancelConfirm": "¿Cancelar los artículos vendidos por {{vendor}}? El stock se libera y se reembolsa cualquier pago con tarjeta.",
+    "cancelConflict": "Este envío ya no se puede cancelar."
+  },
+  "status": {
+    "Pending": "Pendiente",
+    "Paid": "Pagado",
+    "Preparing": "En preparación",
+    "Shipped": "Enviado",
+    "Delivered": "Entregado",
+    "Cancelled": "Cancelado",
+    "Processing": "En proceso",
+    "Completed": "Completado",
+    "payment_Pending": "Pago pendiente",
+    "payment_Paid": "Pagado",
+    "payment_Failed": "Pago fallido",
+    "payment_Refunded": "Reembolsado"
+  },
+  "wishlist": {
+    "title": "Tu lista de deseos",
+    "empty": "Tu lista de deseos está vacía.",
+    "remove": "Quitar",
+    "loadError": "No se pudo cargar la lista de deseos."
+  }
 }

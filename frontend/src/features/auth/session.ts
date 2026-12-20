@@ -11,6 +11,8 @@ import { useGuestCartStore } from '../../stores/guestCartStore';
 function dropUserQueries(): void {
   queryClient.removeQueries({ queryKey: queryKeys.cart });
   queryClient.removeQueries({ queryKey: queryKeys.addresses });
+  queryClient.removeQueries({ queryKey: queryKeys.wishlist });
+  queryClient.removeQueries({ queryKey: queryKeys.ordersRoot });
 }
 
 /**

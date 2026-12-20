@@ -1,7 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import type { Role } from '../../api/types';
 import { MessagePage } from '../../components/ui/MessagePage';
 import { Spinner } from '../../components/ui/Spinner';
@@ -32,4 +32,13 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     );
   }
   return children;
+}
+
+/** Layout route that applies {@link RequireRole} to all of its child routes (used for lazy pages). */
+export function RoleOutlet({ role }: { role: Role }) {
+  return (
+    <RequireRole role={role}>
+      <Outlet />
+    </RequireRole>
+  );
 }

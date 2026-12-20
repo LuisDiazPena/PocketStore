@@ -15,6 +15,28 @@ public sealed class ApiFlowTests(SqlServerFixture sql)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task Search_RepeatedBrandAndVendorKeys_AreBoundAndFilter()
+    {
+        await using var factory = new ApiFactory(sql);
+        using var client = factory.NewClient();
+        var all = await (await client.GetAsync("/api/products?pageSize=50", Ct)).ReadAsync<ProductSearchResult>(Ct);
+        var brands = all.Facets.Brands.Take(2).Select(b => b.Value).ToArray();
+        var vendor = all.Facets.Vendors[0].Value;
+
+        var byBrand = await (await client.GetAsync(
+            $"/api/products?pageSize=50&brands={Uri.EscapeDataString(brands[0])}&brands={Uri.EscapeDataString(brands[1])}", Ct))
+            .ReadAsync<ProductSearchResult>(Ct);
+        Assert.NotEmpty(byBrand.Items);
+        Assert.True(byBrand.Total < all.Total);
+        Assert.All(byBrand.Items, p => Assert.Contains(p.Brand, brands));
+
+        var byVendor = await (await client.GetAsync($"/api/products?pageSize=50&vendorIds={vendor}", Ct)).ReadAsync<ProductSearchResult>(Ct);
+        Assert.NotEmpty(byVendor.Items);
+        Assert.True(byVendor.Total < all.Total);
+        Assert.All(byVendor.Items, p => Assert.Equal(vendor, p.VendorId.ToString()));
+    }
+
+    [Fact]
     public async Task FullFlow_RegisterLoginRefreshCartQuoteOrder_VendorShipsAndDelivers()
     {
         await using var factory = new ApiFactory(sql);
