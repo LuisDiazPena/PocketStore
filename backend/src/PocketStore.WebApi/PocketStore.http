@@ -1,0 +1,184 @@
+# PocketStore API — full flow (Visual Studio / VS Code REST Client syntax).
+# Run the requests top to bottom against a Development API with demo data
+# (`dotnet run --project src/PocketStore.WebApi --launch-profile http`).
+# The demo password is never committed: export POCKETSTORE_DEMO_PASSWORD with the
+# value of `Seed:DemoPassword` before opening this file. The new customer reuses it,
+# since it already satisfies the password policy.
+# Re-running the flow needs a new customer email: change @runId.
+
+@baseUrl = http://localhost:5080
+@demoPassword = {{$processEnv POCKETSTORE_DEMO_PASSWORD}}
+@runId = 001
+@customerEmail = flow-{{runId}}@example.com
+@vendorEmail = vendor.tecnomundo@example.com
+
+### Health
+GET {{baseUrl}}/health
+
+### Public store settings
+GET {{baseUrl}}/api/settings/public
+
+### Category tree
+GET {{baseUrl}}/api/categories
+
+### 1. Register a customer
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{customerEmail}}",
+  "password": "{{demoPassword}}",
+  "firstName": "Flow",
+  "lastName": "Tester"
+}
+
+### 2. Login (sets the ps_rt refresh cookie)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{customerEmail}}",
+  "password": "{{demoPassword}}"
+}
+
+### 3. Refresh: rotates the cookie; the CSRF header is mandatory.
+# The cookie is Secure, so it is sent explicitly here for plain-http local runs.
+# @name refresh
+POST {{baseUrl}}/api/auth/refresh
+X-Requested-With: PocketStore
+Cookie: {{login.response.headers.Set-Cookie}}
+
+@token = {{refresh.response.body.$.accessToken}}
+
+### Current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Add a default shipping address
+# @name address
+POST {{baseUrl}}/api/account/addresses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Flow Tester",
+  "phone": "809-555-0100",
+  "line1": "Av. 27 de Febrero 100",
+  "line2": null,
+  "city": "Santo Domingo",
+  "province": "Distrito Nacional",
+  "postalCode": "10101",
+  "country": "DO",
+  "isDefault": true
+}
+
+### 5. Search the catalog (TecnoMundo RD sells SoundMax)
+# @name search
+GET {{baseUrl}}/api/products?q=SoundMax&inStock=true&sort=price_asc&page=1&pageSize=10
+
+### 6. Product detail
+# @name product
+GET {{baseUrl}}/api/products/{{search.response.body.$.items[0].slug}}
+
+### 7. Add the first variant to the cart
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "variantId": "{{product.response.body.$.variants[0].id}}",
+  "quantity": 1
+}
+
+### Cart
+GET {{baseUrl}}/api/cart
+Authorization: Bearer {{token}}
+
+### 8. Quote with the welcome coupon
+POST {{baseUrl}}/api/checkout/quote
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "addressId": "{{address.response.body.$.id}}",
+  "couponCode": "BIENVENIDO10",
+  "currency": "DOP"
+}
+
+### 9. Place the order (mock card; numbers ending in 0002 are declined)
+# Sending the same Idempotency-Key again returns the same order.
+# @name order
+POST {{baseUrl}}/api/checkout/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: flow-{{runId}}-order
+
+{
+  "addressId": "{{address.response.body.$.id}}",
+  "couponCode": "BIENVENIDO10",
+  "currency": "DOP",
+  "paymentMethod": "MockCard",
+  "card": {
+    "number": "4242424242424242",
+    "expiryMonth": 12,
+    "expiryYear": 2030,
+    "cvv": "123",
+    "holderName": "Flow Tester"
+  }
+}
+
+### My orders
+GET {{baseUrl}}/api/orders/mine?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 10. Vendor login
+# @name vendorLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{vendorEmail}}",
+  "password": "{{demoPassword}}"
+}
+
+@vendorToken = {{vendorLogin.response.body.$.accessToken}}
+@vendorOrderId = {{order.response.body.$.vendorOrders[0].id}}
+
+### Vendor orders (Paid)
+GET {{baseUrl}}/api/vendor/orders?status=Paid
+Authorization: Bearer {{vendorToken}}
+
+### 11. Vendor prepares
+POST {{baseUrl}}/api/vendor/orders/{{vendorOrderId}}/status
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "status": "Preparing", "note": null }
+
+### 12. Vendor ships
+POST {{baseUrl}}/api/vendor/orders/{{vendorOrderId}}/status
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "status": "Shipped", "note": "Tracking DO-123" }
+
+### 13. Vendor marks delivered
+POST {{baseUrl}}/api/vendor/orders/{{vendorOrderId}}/status
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "status": "Delivered", "note": null }
+
+### 14. Customer sees the order Completed with its timeline
+GET {{baseUrl}}/api/orders/{{order.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Vendor dashboard
+GET {{baseUrl}}/api/vendor/dashboard
+Authorization: Bearer {{vendorToken}}
+
+### 15. Logout (revokes the refresh family and clears the cookie)
+POST {{baseUrl}}/api/auth/logout
+Cookie: {{refresh.response.headers.Set-Cookie}}

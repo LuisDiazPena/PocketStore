@@ -3,18 +3,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using PocketStore.Application.Interfaces;
+using PocketStore.Application.Security;
 
 namespace PocketStore.Infrastructure.Security;
 
 /// <summary>Issues HS256 access tokens with the §6 claims: sub, email, role, vendor_id, vendor_status.</summary>
 internal sealed class JwtService(IOptions<JwtOptions> options, IClock clock) : IJwtService
 {
-    /// <summary>Claim carrying the vendor id.</summary>
-    public const string VendorIdClaim = "vendor_id";
-
-    /// <summary>Claim carrying the vendor status.</summary>
-    public const string VendorStatusClaim = "vendor_status";
-
     private readonly JsonWebTokenHandler _handler = new();
 
     /// <inheritdoc />
@@ -29,15 +24,15 @@ internal sealed class JwtService(IOptions<JwtOptions> options, IClock clock) : I
         var expires = now.AddMinutes(settings.AccessTokenMinutes);
         var claims = new Dictionary<string, object>
         {
-            [JwtRegisteredClaimNames.Sub] = subject.UserId.ToString(),
-            [JwtRegisteredClaimNames.Email] = subject.Email,
+            [ClaimNames.Subject] = subject.UserId.ToString(),
+            [ClaimNames.Email] = subject.Email,
             [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString("N"),
-            ["role"] = subject.Roles.ToArray(),
+            [ClaimNames.Role] = subject.Roles.ToArray(),
         };
         if (subject.VendorId is { } vendorId)
         {
-            claims[VendorIdClaim] = vendorId.ToString();
-            claims[VendorStatusClaim] = subject.VendorStatus ?? string.Empty;
+            claims[ClaimNames.VendorId] = vendorId.ToString();
+            claims[ClaimNames.VendorStatus] = subject.VendorStatus ?? string.Empty;
         }
 
         var descriptor = new SecurityTokenDescriptor

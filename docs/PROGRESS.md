@@ -8,8 +8,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 1 | Solution & Domain | Done (2026-12-19) |
 | 2 | Persistence & Seed | Done (2026-12-20) |
 | 3 | Application & Security | Done (2026-12-20) |
-| 4 | WebApi | Next |
-| 5 | Frontend base | Pending |
+| 4 | WebApi | Done (2026-12-20) |
+| 5 | Frontend base | Next |
 | 6 | Shopping views | Pending |
 | 7 | Vendor & Admin panels | Pending |
 | 8 | Deployment & hardening | Pending |
@@ -35,14 +35,23 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - Infrastructure: EF repositories/query services, `UnitOfWork` (execution strategy, conflict mapping), `IdentityService`, `JwtService` + `JwtOptions` (validated on start), `ExternalUrlImageStorageService` (https + host allowlist, never fetches).
 - Integration tests (service level, D-041): checkout happy path (totals = Σ vendor orders), parallel last unit (one wins, one 409), coupon exhausted mid-checkout (full rollback), repeated idempotency key, declined card rollback, vendor A vs B product → 404, refresh reuse revokes family, lockout after 5 failures, vendor ship/deliver → Completed, customer cancel → restock + refund. Total 115 tests green.
 
-## Next (Phase 4)
-- Controllers per §8 using the Phase 3 services; JwtBearer validation (`MapInboundClaims=false`, role claim `role`, ClockSkew 30 s), policies incl. `ApprovedVendor`, current-user claims helper.
-- Validation filter running FluentValidation; ProblemDetails middleware mapping app/domain exceptions (NotFound 404, Conflict/InvalidStatusTransition 409, PaymentDeclined 402, Unauthorized 401, Forbidden 403, validation/DomainValidation/CouponNotApplicable 400).
-- Refresh cookie `ps_rt` + `X-Requested-With` check, rate limiting, CORS, headers, OpenAPI + Scalar (dev), `/health`, `PocketStore.http` full flow; HTTP-level tests with Mvc.Testing.
+### Phase 4
+- Packages: Microsoft.AspNetCore.OpenApi 10.0.16, Scalar.AspNetCore 3.6.0, Microsoft.AspNetCore.Mvc.Testing 10.0.16 (tests). No vulnerable packages.
+- JwtBearer (MapInboundClaims=false, `sub`/`role`, HS256 only, ClockSkew 30 s), policies Admin/Customer/Vendor/ApprovedVendor, authenticated fallback (D-044); `ClaimsPrincipalExtensions` for user/vendor ids.
+- Controllers for all of §8 (auth, account, categories, products, settings/public, cart, wishlist, checkout, orders, vendor products/orders/dashboard, admin vendors/categories/coupons/settings/metrics).
+- `ValidationFilter` (FluentValidation per argument), `ApiExceptionHandler` → ProblemDetails + traceId, status-code pages, rate limiting (D-047), CORS from `Cors:AllowedOrigins`, security headers, HSTS (non-dev), HTTPS redirection, ForwardedHeaders, OpenAPI + Scalar (dev only), `/health` with DB check.
+- `ps_rt` cookie (HttpOnly, Secure, SameSite=Strict, Path=/api/auth) + `X-Requested-With` check (D-046).
+- `src/PocketStore.WebApi/PocketStore.http` full flow; verified end to end with curl against the running API (throwaway SQL container, generated test credentials): every request 2xx, order ends Completed.
+- HTTP integration tests (WebApplicationFactory + Testcontainers): full flow incl. idempotent replay and logout, policies 401/403, vendor A vs B → 404, ProblemDetails shape, CSRF header, 429 on the 6th auth call, security headers. Total 122 tests green.
+
+## Next (Phase 5)
+- Vite + React 19 + TS + Tailwind v4 theme, i18n ES/EN, currency DOP/USD, layout, axios client with in-memory access token and refresh via `/api/auth/refresh` (`X-Requested-With: PocketStore`, `withCredentials`), Vite proxy `/api` → http://localhost:5080, login/register/vendor application, role guards, guest cart + `POST /api/cart/merge`.
 
 ## Known issues / risks
-- Schedule: deadline today 17:00; apply SCOPE CONTROL cuts early if Phase 4 slips.
+- Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.
 - Working tree has user changes not made by the agent and left uncommitted: `.env.example` deleted (a local `.env` exists) and an empty migration `20261220125353_InitialMigration` (no-op, snapshot unchanged). Decide: restore `.env.example` (spec §3/§12 requires it) and delete the empty migration, or keep them.
-- Running the API now needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*` in Phase 8.
+- Running the API needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*` in Phase 8.
+- Local `dotnet run` against the compose DB failed with a SQL connection timeout (port 127.0.0.1:1433 reachable, DB healthy): the `ConnectionStrings:Default` user-secret probably does not match `.env` (host/port/password), or `localhost` resolves to IPv6 while compose binds 127.0.0.1 only. The agent cannot read secrets; re-run the user-secrets command from CLAUDE.md (now uses `127.0.0.1`).
+- OpenAPI document has no Bearer security scheme yet (Scalar needs the token pasted manually); optional polish.
 - No .NET 10 SDK installed; .NET 11 SDK builds `net10.0` (D-001).
 - SQL Server image uses the floating `2022-latest` tag; pin a CU tag in Phase 8 (D-014).

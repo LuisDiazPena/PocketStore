@@ -20,6 +20,18 @@ internal static class TestServices
         bool withAdminAndDemo = true,
         Action<IServiceCollection>? configure = null)
     {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(Settings(connectionString, withAdminAndDemo)).Build();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddApplication();
+        services.AddInfrastructure(configuration);
+        configure?.Invoke(services);
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    public static Dictionary<string, string?> Settings(string connectionString, bool withAdminAndDemo = true)
+    {
         var settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:Default"] = connectionString,
@@ -36,13 +48,6 @@ internal static class TestServices
             settings["Seed:DemoPassword"] = DemoPassword;
         }
 
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddSingleton<IConfiguration>(configuration);
-        services.AddApplication();
-        services.AddInfrastructure(configuration);
-        configure?.Invoke(services);
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return settings;
     }
 }
