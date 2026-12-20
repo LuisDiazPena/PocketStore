@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy-950: #0b111d;
+  --color-navy-900: #131a2a;
+  --color-navy-800: #1d2638;
+  --color-navy-700: #2a354b;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+  --color-surface: #eef1f5;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-navy-900);
+  }
+
+  /* Visible focus for keyboard users on every interactive element (§9 accessibility). */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+}

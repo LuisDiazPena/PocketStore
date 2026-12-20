@@ -57,4 +57,7 @@ Keep this section updated as projects are created (build, test, migrate, run API
 - Add migration: `cd backend && dotnet ef migrations add <Name> -p src/PocketStore.Infrastructure -s src/PocketStore.WebApi -o Persistence/Migrations`
 - Dev secrets (once): `cd backend && dotnet user-secrets set "ConnectionStrings:Default" "Server=127.0.0.1,1433;Database=PocketStore;User Id=sa;Password=<pwd>;Encrypt=True;TrustServerCertificate=True" --project src/PocketStore.WebApi` (same for `Seed:AdminEmail`, `Seed:AdminPassword`, `Seed:DemoPassword`) and `Jwt:Key` (≥32 random bytes, e.g. `openssl rand -base64 48`); the API refuses to start without a valid key
 - Run API (Development migrates + seeds on startup): `cd backend && dotnet run --project src/PocketStore.WebApi --launch-profile http` (http://localhost:5080; Scalar at `/scalar`, OpenAPI at `/openapi/v1.json`, health at `/health`)
+- Frontend install: `cd frontend && npm ci`
+- Frontend lint/build/test: `cd frontend && npm run lint && npm run build && npm test`
+- Run web (dev, proxies `/api` to http://localhost:5080): `cd frontend && npm run dev` → http://localhost:5173
 - Full HTTP flow: `backend/src/PocketStore.WebApi/PocketStore.http` (set env `POCKETSTORE_DEMO_PASSWORD` = `Seed:DemoPassword`; bump `@runId` per run)

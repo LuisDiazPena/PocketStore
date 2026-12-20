@@ -9,8 +9,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 2 | Persistence & Seed | Done (2026-12-20) |
 | 3 | Application & Security | Done (2026-12-20) |
 | 4 | WebApi | Done (2026-12-20) |
-| 5 | Frontend base | Next |
-| 6 | Shopping views | Pending |
+| 5 | Frontend base | Done (2026-12-20) |
+| 6 | Shopping views | Next |
 | 7 | Vendor & Admin panels | Pending |
 | 8 | Deployment & hardening | Pending |
 | 9 | Reviews & ratings (optional) | Pending |
@@ -44,12 +44,23 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - `src/PocketStore.WebApi/PocketStore.http` full flow; verified end to end with curl against the running API (throwaway SQL container, generated test credentials): every request 2xx, order ends Completed.
 - HTTP integration tests (WebApplicationFactory + Testcontainers): full flow incl. idempotent replay and logout, policies 401/403, vendor A vs B → 404, ProblemDetails shape, CSRF header, 429 on the 6th auth call, security headers. Total 122 tests green.
 
-## Next (Phase 5)
-- Vite + React 19 + TS + Tailwind v4 theme, i18n ES/EN, currency DOP/USD, layout, axios client with in-memory access token and refresh via `/api/auth/refresh` (`X-Requested-With: PocketStore`, `withCredentials`), Vite proxy `/api` → http://localhost:5080, login/register/vendor application, role guards, guest cart + `POST /api/cart/merge`.
+### Phase 5
+- `frontend/`: Vite 8 + React 19 + TS 6 strict + Tailwind v4 (`@tailwindcss/vite`) navy/amber theme, ESLint (strict TS, no `any`, no `dangerouslySetInnerHTML`), vitest; exact pinned versions, `npm audit --omit=dev` clean.
+- Vite proxy `/api` → http://localhost:5080 (same-site cookie). i18n ES/EN (key parity checked), DOP/USD with `RD$`/`$` (D-054), preferences persisted.
+- axios client: in-memory access token, single-flight refresh with `X-Requested-With: PocketStore` + `withCredentials`, retry once, failed refresh → session cleared; startup restore gated by `ps_session_hint` (D-053).
+- Layout: header (logo, deliver-to default city, category select + search → `/search?q=&categoryId=`, ES/EN, DOP/USD, role account menu, cart count), category sub-bar, footer, skip link.
+- Login, register, vendor application (react-hook-form + zod mirroring API rules, ProblemDetails field errors mapped, 401/429 messages), `RequireRole` guards, vendor pending-approval page, safe `returnTo`.
+- Guest cart (localStorage) + merge on customer login, minimal cart page (server/guest).
+- Tests: 31 vitest (money, guest cart, single-flight, axios 401/refresh/retry/logout, schemas, returnTo). Verified live through the Vite proxy against the API (throwaway SQL container, generated credentials): login sets `ps_rt` (Path=/api/auth, Secure), me OK, refresh without header 400, with header 200 + rotated cookie, merge adds the guest units, logout 204 clears the cookie. No browser E2E run.
+
+## Next (Phase 6)
+- Home (hero + category/deal grids), Results (filters, sort, pagination in the URL), PDP (gallery, variants, Buy Box adding to the server or guest cart with snapshot, specs, vendor, "No reviews yet"), cart totals, Checkout (address, coupon quote, mock payment, Idempotency-Key), Confirmation, My Orders + timeline + cancel, Wishlist.
+- Replace the Phase 5 placeholders (D-057) and lazy-load routes (bundle 624 kB; Vite warns above 500 kB).
 
 ## Known issues / risks
 - Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.
-- Working tree has user changes not made by the agent and left uncommitted: `.env.example` deleted (a local `.env` exists) and an empty migration `20261220125353_InitialMigration` (no-op, snapshot unchanged). Decide: restore `.env.example` (spec §3/§12 requires it) and delete the empty migration, or keep them.
+- `.env.example` was edited locally with real-looking credentials during Phase 5 and later restored to placeholders (matches HEAD; never committed). If any of those values were real, rotate them and keep them only in `.env`/user-secrets. The empty untracked migration `20261220125353_InitialMigration` is still left uncommitted (no-op; delete or keep).
+- The auth rate limit (5/min per IP) also counts refresh: a signed-in user reloading more than ~5 times a minute gets 429 on the startup refresh and appears signed out.
 - Running the API needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*` in Phase 8.
 - Local `dotnet run` against the compose DB failed with a SQL connection timeout (port 127.0.0.1:1433 reachable, DB healthy): the `ConnectionStrings:Default` user-secret probably does not match `.env` (host/port/password), or `localhost` resolves to IPv6 while compose binds 127.0.0.1 only. The agent cannot read secrets; re-run the user-secrets command from CLAUDE.md (now uses `127.0.0.1`).
 - OpenAPI document has no Bearer security scheme yet (Scalar needs the token pasted manually); optional polish.
