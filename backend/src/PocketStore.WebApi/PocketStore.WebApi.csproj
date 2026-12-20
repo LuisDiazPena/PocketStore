@@ -3,6 +3,12 @@
     <UserSecretsId>pocketstore-webapi</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PocketStore.Application\PocketStore.Application.csproj" />
     <!-- Composition root only: controllers must depend on Application abstractions. -->
     <ProjectReference Include="..\PocketStore.Infrastructure\PocketStore.Infrastructure.csproj" />

@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PocketStore.Domain.Tests/PocketStore.Domain.Tests.csproj" />
+    <Project Path="tests/PocketStore.IntegrationTests/PocketStore.IntegrationTests.csproj" />
   </Folder>
 </Solution>

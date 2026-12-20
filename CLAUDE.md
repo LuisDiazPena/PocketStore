@@ -52,3 +52,8 @@ Keep this section updated as projects are created (build, test, migrate, run API
 - Dev DB: copy `.env.example` to `.env`, set `MSSQL_SA_PASSWORD`, then `docker compose up -d db`
 - Backend build: `cd backend && dotnet build PocketStore.slnx`
 - Backend test: `cd backend && dotnet test` (Microsoft.Testing.Platform runner via `backend/global.json`)
+- Integration tests need Docker running (Testcontainers starts `mssql/server:2022-latest`).
+- EF tools (local tool): `cd backend && dotnet tool restore`
+- Add migration: `cd backend && dotnet ef migrations add <Name> -p src/PocketStore.Infrastructure -s src/PocketStore.WebApi -o Persistence/Migrations`
+- Dev secrets (once): `cd backend && dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=PocketStore;User Id=sa;Password=<pwd>;Encrypt=True;TrustServerCertificate=True" --project src/PocketStore.WebApi` (same for `Seed:AdminEmail`, `Seed:AdminPassword`, `Seed:DemoPassword`)
+- Run API (Development migrates + seeds on startup): `cd backend && dotnet run --project src/PocketStore.WebApi`

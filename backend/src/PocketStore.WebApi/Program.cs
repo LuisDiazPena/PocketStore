@@ -1,5 +1,11 @@
+using PocketStore.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-app.Run();
+await app.Services.InitializeDatabaseAsync(app.Lifetime.ApplicationStopping);
+
+await app.RunAsync();
