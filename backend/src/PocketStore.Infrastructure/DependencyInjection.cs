@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PocketStore.Application.Interfaces;
+using PocketStore.Application.Interfaces.Repositories;
 using PocketStore.Infrastructure.Identity;
 using PocketStore.Infrastructure.Persistence;
 using PocketStore.Infrastructure.Persistence.Interceptors;
+using PocketStore.Infrastructure.Persistence.Repositories;
 using PocketStore.Infrastructure.Persistence.Seed;
+using PocketStore.Infrastructure.Security;
 using PocketStore.Infrastructure.Services;
 
 namespace PocketStore.Infrastructure;
@@ -31,6 +35,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<AuditInterceptor>();
+        services.AddSingleton<IInterceptor>(provider => provider.GetRequiredService<AuditInterceptor>());
 
         services.AddDbContext<PocketStoreDbContext>((provider, options) =>
         {
@@ -43,7 +48,7 @@ public static class DependencyInjection
             }
 
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure())
-                .AddInterceptors(provider.GetRequiredService<AuditInterceptor>());
+                .AddInterceptors(provider.GetServices<IInterceptor>());
         });
 
         services.AddIdentityCore<ApplicationUser>(options =>
@@ -65,7 +70,39 @@ public static class DependencyInjection
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<DatabaseInitializer>();
+
+        AddRepositories(services);
+        AddSecurity(services, configuration);
         return services;
+    }
+
+    private static void AddRepositories(IServiceCollection services)
+    {
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IAddressRepository, AddressRepository>();
+        services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<ICatalogQueries, CatalogQueries>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<ICouponRepository, CouponRepository>();
+        services.AddScoped<IMetricsQueries, MetricsQueries>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IStoreSettingsRepository, StoreSettingsRepository>();
+        services.AddScoped<IVendorRepository, VendorRepository>();
+        services.AddScoped<IWishlistRepository, WishlistRepository>();
+    }
+
+    private static void AddSecurity(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(o => o.IsValid(), $"Jwt settings are invalid: Key needs ≥{JwtOptions.MinimumKeyBytes} bytes (user-secrets/env), plus Issuer and Audience.")
+            .ValidateOnStart();
+        services.Configure<ImageOptions>(configuration.GetSection(ImageOptions.SectionName));
+        services.AddSingleton<IJwtService, JwtService>();
+        services.AddSingleton<IImageStorageService, ExternalUrlImageStorageService>();
+        services.AddScoped<IIdentityService, IdentityService>();
     }
 
     /// <summary>

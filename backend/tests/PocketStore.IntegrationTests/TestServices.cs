@@ -1,12 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PocketStore.Application;
 using PocketStore.Infrastructure;
 
 namespace PocketStore.IntegrationTests;
 
-/// <summary>
-/// Builds the infrastructure container the API uses, pointed at a throwaway database.
-/// </summary>
 internal static class TestServices
 {
     // Test-only credentials for ephemeral containers; they satisfy the production password policy.
@@ -14,13 +12,22 @@ internal static class TestServices
     public const string AdminPassword = "Admin-Pass-2026";
     public const string DemoPassword = "Demo-Pass-2026";
 
-    public static ServiceProvider Build(string connectionString, bool withAdminAndDemo = true)
+    // Test-only signing key; real keys come from user-secrets or environment variables.
+    private const string TestJwtKey = "integration-tests-only-signing-key-0123456789";
+
+    public static ServiceProvider Build(
+        string connectionString,
+        bool withAdminAndDemo = true,
+        Action<IServiceCollection>? configure = null)
     {
         var settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:Default"] = connectionString,
             ["Database:MigrateOnStartup"] = "true",
             ["Seed:DemoData"] = withAdminAndDemo.ToString(),
+            ["Jwt:Key"] = TestJwtKey,
+            ["Jwt:Issuer"] = "PocketStore.Tests",
+            ["Jwt:Audience"] = "PocketStore.Tests",
         };
         if (withAdminAndDemo)
         {
@@ -33,7 +40,9 @@ internal static class TestServices
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IConfiguration>(configuration);
+        services.AddApplication();
         services.AddInfrastructure(configuration);
+        configure?.Invoke(services);
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 }

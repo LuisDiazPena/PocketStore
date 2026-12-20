@@ -7,8 +7,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 |---|---|---|
 | 1 | Solution & Domain | Done (2026-12-19) |
 | 2 | Persistence & Seed | Done (2026-12-20) |
-| 3 | Application & Security | Next |
-| 4 | WebApi | Pending |
+| 3 | Application & Security | Done (2026-12-20) |
+| 4 | WebApi | Next |
 | 5 | Frontend base | Pending |
 | 6 | Shopping views | Pending |
 | 7 | Vendor & Admin panels | Pending |
@@ -25,21 +25,24 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - 99 domain tests green.
 
 ### Phase 2
-- Packages pinned: EF Core SqlServer/Design 10.0.16, Identity.EntityFrameworkCore 10.0.16, Testcontainers.MsSql 4.17.0; `dotnet-ef` 10.0.16 local tool.
-- `ApplicationUser` (Guid v7 ids) + `PocketStoreDbContext : IdentityDbContext`; conventions: decimal(18,2), enums as strings, UTC DateTimes, domain-generated ids (`ValueGeneratedNever`).
-- Fluent configs per entity: lengths, unique indexes (slugs, SKU, coupon code, order number, customer+idempotency key, cart+variant, wishlist pair, review user+product), filtered unique default address, RowVersion (variant, settings), owned `ShippingAddress` (`Ship*` columns), Restrict/Cascade per D-020, check constraints per D-021.
-- `AuditInterceptor` (CreatedAt/UpdatedAt via change tracker) with `IClock`.
-- Migration `InitialCreate`; `DatabaseInitializer` (migrate if `Database:MigrateOnStartup`, then seed) wired in `Program.cs`.
-- Idempotent `DatabaseSeeder`: roles, StoreSettings, 3 roots + 9 subcategories, `BIENVENIDO10`, admin (if configured), 2 approved vendors, customer + default address, 13 products / 31 variants with HEAD-verified Unsplash images.
-- `PocketStore.IntegrationTests` (6 tests): no pending model changes, init twice = same counts, expected seed content, reference-only seed without config, filtered unique default address, audit timestamps + RowVersion. Total 105 tests green.
+- EF Core 10.0.16 + Identity; `PocketStoreDbContext`, Fluent configs, `AuditInterceptor`, migration `InitialCreate`, `DatabaseInitializer`, idempotent `DatabaseSeeder` (see D-019…D-030).
+- `PocketStore.IntegrationTests` with Testcontainers (6 tests).
 
-## Next (Phase 3)
-- DTOs, FluentValidation validators, repository interfaces/implementations, UnitOfWork wrapping transactions in the execution strategy (D-028).
-- JWT + refresh token services (§6), all application services, `IImageStorageService` + `ExternalUrlImageStorageService` (§7).
-- Integration tests for every §10 case (reuse `SqlServerFixture`; add Mvc.Testing when the API exists).
+### Phase 3
+- Packages: FluentValidation 12.2.0 (+DI), JwtBearer 10.0.16 (Infrastructure, token issuing); transitive pin `Microsoft.Bcl.Cryptography` 10.0.16 (D-035).
+- Application: app exceptions (404/409/401/403/402/400), `PagedResult`, DTOs per feature, manual mappings, validators for every request, repository/query interfaces, `IUnitOfWork`, `IJwtService`, `IIdentityService`, `IImageStorageService`, `AddApplication()`.
+- Services: Auth (register, register-vendor, login with lockout, refresh rotation + reuse → family revoke, logout, me), Account (profile, address book with single default), Category (tree + admin CRUD), Catalog (LIKE search, facets, sort, PDP), Cart (add/update/remove, merge capped at stock), Wishlist, Checkout (quote + §5 transaction), Order (mine, detail, customer cancel + restock), VendorProduct (CRUD, variants, images, specs, stock), VendorOrder (list, status changes, dashboard), Admin (vendor approve/suspend/reject, metrics), Coupon CRUD, StoreSettings.
+- Infrastructure: EF repositories/query services, `UnitOfWork` (execution strategy, conflict mapping), `IdentityService`, `JwtService` + `JwtOptions` (validated on start), `ExternalUrlImageStorageService` (https + host allowlist, never fetches).
+- Integration tests (service level, D-041): checkout happy path (totals = Σ vendor orders), parallel last unit (one wins, one 409), coupon exhausted mid-checkout (full rollback), repeated idempotency key, declined card rollback, vendor A vs B product → 404, refresh reuse revokes family, lockout after 5 failures, vendor ship/deliver → Completed, customer cancel → restock + refund. Total 115 tests green.
+
+## Next (Phase 4)
+- Controllers per §8 using the Phase 3 services; JwtBearer validation (`MapInboundClaims=false`, role claim `role`, ClockSkew 30 s), policies incl. `ApprovedVendor`, current-user claims helper.
+- Validation filter running FluentValidation; ProblemDetails middleware mapping app/domain exceptions (NotFound 404, Conflict/InvalidStatusTransition 409, PaymentDeclined 402, Unauthorized 401, Forbidden 403, validation/DomainValidation/CouponNotApplicable 400).
+- Refresh cookie `ps_rt` + `X-Requested-With` check, rate limiting, CORS, headers, OpenAPI + Scalar (dev), `/health`, `PocketStore.http` full flow; HTTP-level tests with Mvc.Testing.
 
 ## Known issues / risks
-- Schedule: deadline today 17:00; apply SCOPE CONTROL cuts early if Phase 3 slips.
-- Compose DB not exercised locally: no `.env` exists. To run the API: create `.env` from `.env.example`, `docker compose up -d db`, set user-secrets (see CLAUDE.md Commands), `dotnet run --project src/PocketStore.WebApi`.
-- No .NET 10 SDK installed; .NET 11 SDK builds `net10.0` (D-001). Runtime 10.0.15 present; packages 10.0.16.
-- SQL Server image uses the floating `2022-latest` tag (compose and Testcontainers); pin a CU tag in Phase 8 (D-014).
+- Schedule: deadline today 17:00; apply SCOPE CONTROL cuts early if Phase 4 slips.
+- Working tree has user changes not made by the agent and left uncommitted: `.env.example` deleted (a local `.env` exists) and an empty migration `20261220125353_InitialMigration` (no-op, snapshot unchanged). Decide: restore `.env.example` (spec §3/§12 requires it) and delete the empty migration, or keep them.
+- Running the API now needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*` in Phase 8.
+- No .NET 10 SDK installed; .NET 11 SDK builds `net10.0` (D-001).
+- SQL Server image uses the floating `2022-latest` tag; pin a CU tag in Phase 8 (D-014).

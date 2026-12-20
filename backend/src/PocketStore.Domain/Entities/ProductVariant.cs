@@ -88,9 +88,16 @@ public sealed class ProductVariant : Entity
 
     /// <summary>Builds the human-readable label of the selected options.</summary>
     /// <returns>Options joined by " / ", or "Default" when the variant has none.</returns>
-    public string GetLabel()
+    public string GetLabel() => BuildLabel(Size, Color, Model);
+
+    /// <summary>Builds a variant label from option values, for read models that do not load the entity.</summary>
+    /// <param name="size">Size option.</param>
+    /// <param name="color">Color option.</param>
+    /// <param name="model">Model option.</param>
+    /// <returns>Options joined by " / ", or "Default" when there are none.</returns>
+    public static string BuildLabel(string? size, string? color, string? model)
     {
-        var parts = new[] { Size, Color, Model }.Where(p => p is not null).ToArray();
+        var parts = new[] { size, color, model }.Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
         return parts.Length == 0 ? "Default" : string.Join(" / ", parts);
     }
 
