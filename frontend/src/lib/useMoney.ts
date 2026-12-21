@@ -34,3 +34,12 @@ export function useDateTime(): (iso: string) => string {
     [language],
   );
 }
+
+/**
+ * Formats amounts in DOP regardless of the selected currency; panels edit and report the store's base currency.
+ * @returns A formatter taking an amount in DOP.
+ */
+export function useDop(): (amountDop: number) => string {
+  const language = usePreferencesStore((s) => s.language);
+  return useCallback((amountDop: number) => formatCurrency(amountDop, 'DOP', language), [language]);
+}

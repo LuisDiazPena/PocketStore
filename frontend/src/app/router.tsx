@@ -1,13 +1,11 @@
 import { createBrowserRouter } from 'react-router';
 import { Layout } from '../components/layout/Layout';
-import { AdminArea } from '../features/admin/AdminArea';
-import { RequireRole, RoleOutlet } from '../features/auth/RequireRole';
+import { RoleOutlet } from '../features/auth/RequireRole';
 import { HomePage } from '../features/catalog/HomePage';
-import { VendorArea } from '../features/vendor/VendorArea';
 import { NotFoundPage, RouteFallback } from './StaticPages';
 
 /**
- * Application routes; everything but the home page is code-split to keep the initial bundle small.
+ * Application routes; everything but the home page is code-split, including the vendor and admin panels, to keep the initial bundle small.
  * `/vendor/*` and `/admin/*` are role-guarded (§9); customer pages require the Customer role.
  */
 export const router = createBrowserRouter([
@@ -35,8 +33,14 @@ export const router = createBrowserRouter([
           { path: 'wishlist', lazy: async () => ({ Component: (await import('../features/wishlist/WishlistPage')).WishlistPage }) },
         ],
       },
-      { path: 'vendor/*', element: <RequireRole role="Vendor"><VendorArea /></RequireRole> },
-      { path: 'admin/*', element: <RequireRole role="Admin"><AdminArea /></RequireRole> },
+      {
+        element: <RoleOutlet role="Vendor" />,
+        children: [{ path: 'vendor/*', lazy: async () => ({ Component: (await import('../features/vendor/VendorArea')).VendorArea }) }],
+      },
+      {
+        element: <RoleOutlet role="Admin" />,
+        children: [{ path: 'admin/*', lazy: async () => ({ Component: (await import('../features/admin/AdminArea')).AdminArea }) }],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

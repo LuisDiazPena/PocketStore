@@ -11,8 +11,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 4 | WebApi | Done (2026-12-20) |
 | 5 | Frontend base | Done (2026-12-20) |
 | 6 | Shopping views | Done (2026-12-20) |
-| 7 | Vendor & Admin panels | Next |
-| 8 | Deployment & hardening | Pending |
+| 7 | Vendor & Admin panels | Done (2026-12-20) |
+| 8 | Deployment & hardening | Next |
 | 9 | Reviews & ratings (optional) | Pending |
 
 ## Done
@@ -60,10 +60,15 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - Backend fix: brand/vendor filters were never bound (D-059) + regression HTTP test. 123 backend tests green.
 - Verified through the Vite proxy against the API (throwaway SQL container, generated credentials) with the exact requests the UI builds: search filters/sort, PDP/404, merge + add to cart (2 vendors), wishlist add/list/remove, create address, quote DOP/USD, bad coupon 400, BIENVENIDO10, declined card 402, card order in USD with coupon, idempotent replay, cart emptied, COD order Pending, my orders, detail timeline, cancel + 409 on repeat. All SPA routes/modules served. No browser E2E run (no browser automation available).
 
-## Next (Phase 7)
-- Vendor panel: dashboard, own products CRUD (variants, images by allowlisted URL, specs), stock PATCH, own VendorOrders with status changes.
-- Admin panel: vendor approve/suspend/reject, category tree CRUD, coupons CRUD, store settings, metrics (GMV, orders by status, top products, pending vendors).
-- Replace the vendor/admin placeholders (D-057); lazy-load those routes too.
+### Phase 7
+- Vendor panel (`/vendor`, lazy chunk): dashboard (revenue, products, listed, low stock, orders by status), products list (delete → deactivated when ordered), create product with first variant, editor (details/listing, variants with option/price/active edit and stock PATCH, add variant, images by allowlisted URL with main/remove, specs table replace), orders with status filter, ship-to, items, note and only the allowed next statuses (COD Pending → Preparing; card waits for Paid).
+- Admin panel (`/admin`, lazy chunk): metrics as tiles/tables (GMV, order count, orders by status, top products, pending vendors with inline approve/reject; scope cut D-068), vendors with status filter and approve/suspend/reject, category tree CRUD (indented, no moving under own subtree, delete only empty leaves), coupons CRUD (immutable code, inclusive UTC days D-070, redeemed → no delete), store settings (tax %, USD rate, shipping fee, free-shipping threshold; refreshes public settings).
+- Shared: `components/panel` (PanelShell tabs, PanelCard, StatTile, StatusCountTable, CategorySelect, MutationError), `lib/formRules`, `lib/categories`, `lib/couponDates`, `lib/vendorOrderActions`, `useDop`. ES/EN keys at parity (all literal keys resolve). 52 vitest tests.
+- Backend unchanged except new HTTP tests `PanelCrudTests` (3 tests). 126 backend tests green.
+- Not done: no live click-through against a running API in this phase (covered by the HTTP tests with the same payloads); no browser E2E.
+
+## Next (Phase 8)
+- Multi-stage non-root Dockerfiles (API, SPA via nginx), compose `prod` profile (API + SQL Server + nginx proxying `/api` with CSP), prod config via env (`.env.example` gains `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*`), pin the SQL Server CU tag, migrations bundle or flag, `dotnet list package --vulnerable` + `npm audit --omit=dev`, README (run + deploy).
 
 ## Known issues / risks
 - Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.

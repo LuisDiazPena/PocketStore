@@ -355,3 +355,164 @@ export interface OrderDetail {
   taxRate: number;
   vendorOrders: VendorOrder[];
 }
+
+/** A shipping address snapshot stored on an order. */
+export type ShippingAddress = OrderDetail['shippingAddress'];
+
+/** A product row in the vendor panel; prices in DOP. */
+export interface VendorProductSummary {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  categoryId: string;
+  isActive: boolean;
+  mainImageUrl: string | null;
+  minPrice: number;
+  totalStock: number;
+  variantCount: number;
+}
+
+/** A product as the vendor edits it, including inactive variants. */
+export interface VendorProduct {
+  id: string;
+  slug: string;
+  categoryId: string;
+  name: string;
+  description: string;
+  brand: string;
+  isActive: boolean;
+  images: ProductImage[];
+  specifications: { key: string; value: string }[];
+  variants: ProductVariant[];
+}
+
+/** A new variant (`POST /api/vendor/products/{id}/variants` and the product's first variant). */
+export interface VariantRequest {
+  sku: string;
+  size: string | null;
+  color: string | null;
+  model: string | null;
+  price: number;
+  stock: number;
+}
+
+/** `PUT /api/vendor/variants/{id}` body; stock has its own endpoint. */
+export interface UpdateVariantRequest {
+  size: string | null;
+  color: string | null;
+  model: string | null;
+  price: number;
+  isActive: boolean;
+}
+
+/** `POST /api/vendor/products/{id}/images` body; only allowlisted https hosts (§7). */
+export interface ProductImageRequest {
+  url: string;
+  altText: string;
+  isMain: boolean;
+}
+
+/** `POST /api/vendor/products` body. */
+export interface CreateProductRequest {
+  categoryId: string;
+  name: string;
+  description: string;
+  brand: string;
+  firstVariant: VariantRequest;
+  images: ProductImageRequest[] | null;
+  specifications: { key: string; value: string }[] | null;
+}
+
+/** `PUT /api/vendor/products/{id}` body. */
+export interface UpdateProductRequest {
+  categoryId: string;
+  name: string;
+  description: string;
+  brand: string;
+  isActive: boolean;
+}
+
+/** A vendor sub-order as its vendor sees it; amounts in DOP. */
+export interface VendorPanelOrder {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  createdAt: string;
+  status: VendorOrderStatus;
+  paymentMethod: PaymentMethod;
+  amounts: Amounts;
+  shippingAddress: ShippingAddress;
+  items: VendorOrder['items'];
+  history: VendorOrder['history'];
+}
+
+/** A count per status name. */
+export interface StatusCount {
+  status: string;
+  count: number;
+}
+
+/** `GET /api/vendor/dashboard`. */
+export interface VendorDashboard {
+  storeName: string;
+  vendorStatus: VendorStatus;
+  productCount: number;
+  activeProductCount: number;
+  lowStockVariantCount: number;
+  ordersByStatus: StatusCount[];
+  revenue: number;
+}
+
+/** A vendor as the admin sees it. */
+export interface AdminVendor {
+  id: string;
+  userId: string;
+  ownerEmail: string;
+  storeName: string;
+  slug: string;
+  description: string;
+  status: VendorStatus;
+  createdAt: string;
+  approvedAt: string | null;
+}
+
+/** `POST/PUT /api/admin/categories` body. */
+export interface CategoryRequest {
+  name: string;
+  parentId: string | null;
+  sortOrder: number;
+}
+
+/** Coupon discount kinds. */
+export type CouponType = 'Percentage' | 'FixedAmount';
+
+/** `POST/PUT /api/admin/coupons` body; dates are UTC, expiry exclusive. */
+export interface CouponRequest {
+  code: string;
+  type: CouponType;
+  value: number;
+  minOrderAmount: number | null;
+  startsAt: string;
+  expiresAt: string;
+  usageLimit: number | null;
+  isActive: boolean;
+}
+
+/** A coupon as the admin sees it. */
+export interface Coupon extends CouponRequest {
+  id: string;
+  usedCount: number;
+}
+
+/** Store settings (`GET/PUT /api/admin/settings`); same shape as the public settings. */
+export type StoreSettings = PublicSettings;
+
+/** `GET /api/admin/metrics`; amounts in DOP. */
+export interface AdminMetrics {
+  gmv: number;
+  orderCount: number;
+  ordersByStatus: StatusCount[];
+  topProducts: { productId: string; productName: string; unitsSold: number; revenue: number }[];
+  pendingVendors: AdminVendor[];
+}

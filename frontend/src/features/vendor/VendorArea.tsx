@@ -1,9 +1,16 @@
-import { Hourglass } from 'lucide-react';
+import { Hourglass, LayoutDashboard, Package, Truck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Route, Routes } from 'react-router';
+import { NotFoundPage } from '../../app/StaticPages';
+import { PanelShell } from '../../components/panel/PanelShell';
 import { MessagePage } from '../../components/ui/MessagePage';
 import { useAuthStore } from '../../stores/authStore';
+import { ProductEditorPage } from './ProductEditorPage';
+import { VendorDashboardPage } from './VendorDashboardPage';
+import { VendorOrdersPage } from './VendorOrdersPage';
+import { VendorProductsPage } from './VendorProductsPage';
 
-/** Vendor panel entry: non-approved vendors see the pending-approval page (§9); the panel arrives in Phase 7. */
+/** Vendor panel (lazy chunk): non-approved vendors see the pending-approval page (§9), approved ones the panel. */
 export function VendorArea() {
   const { t } = useTranslation();
   const status = useAuthStore((s) => s.user?.vendorStatus) ?? 'Pending';
@@ -17,5 +24,28 @@ export function VendorArea() {
       />
     );
   }
-  return <MessagePage title={t('panel.vendorTitle')} text={t('placeholder.text')} />;
+  const icon = 'size-4';
+  return (
+    <Routes>
+      <Route
+        element={
+          <PanelShell
+            title={t('panel.vendorTitle')}
+            navLabel={t('panel.sections')}
+            tabs={[
+              { to: '/vendor', end: true, label: t('vendor.dashboard'), icon: <LayoutDashboard className={icon} aria-hidden="true" /> },
+              { to: '/vendor/products', label: t('vendor.productsTitle'), icon: <Package className={icon} aria-hidden="true" /> },
+              { to: '/vendor/orders', label: t('vendor.ordersTitle'), icon: <Truck className={icon} aria-hidden="true" /> },
+            ]}
+          />
+        }
+      >
+        <Route index element={<VendorDashboardPage />} />
+        <Route path="products" element={<VendorProductsPage />} />
+        <Route path="products/:id" element={<ProductEditorPage />} />
+        <Route path="orders" element={<VendorOrdersPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
 }
