@@ -13,7 +13,7 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 6 | Shopping views | Done (2026-12-20) |
 | 7 | Vendor & Admin panels | Done (2026-12-20) |
 | 8 | Deployment & hardening | Done (2026-12-20) |
-| 9 | Reviews & ratings (optional) | Next (optional) |
+| 9 | Reviews & ratings (optional) | Done (2026-12-21) |
 
 ## Done
 ### Phase 1
@@ -74,8 +74,17 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - Scans: `dotnet list package --vulnerable --include-transitive` → none; `npm audit --omit=dev` → 0.
 - Verified with `docker compose -p psverify --profile prod up` (generated throwaway credentials, torn down with `down -v`): SPA + deep links 200 with all headers, assets immutable, full .http flow through nginx (register → login cookie attrs → refresh 400 without header/200 with → address → search → PDP → cart → quote → card order → idempotent replay → vendor Preparing/Shipped/Delivered → Completed), customer → admin 403, auth 429 on the 6th call even with spoofed X-Forwarded-For, app login denied CREATE TABLE, api/web run as 1654/101; two `--force-recreate` restarts: certs kept, no migrations, 13 products (no seed duplicates). No browser E2E.
 
-## Next (Phase 9, optional)
-- Optional reviews & ratings (§5 Reviews) only if time allows; otherwise the delivery is Phases 1–8. Recommended first: a manual browser click-through on the prod stack (ES/EN, DOP/USD).
+### Phase 9
+- Implemented after the deadline at the user's request (D-079); the empty untracked `InitialMigration` was deleted. No schema change (the `Reviews` table existed since Phase 2; `has-pending-model-changes` → none).
+- Domain: `Review.MinRating/MaxRating`, `Product.ApplyApprovedRatings` (banker's rounding); `ReviewTests` (pending on create, rating range, only Pending → Approved/Rejected, summary incl. x.xx5 ties). 111 domain tests.
+- Application/Infrastructure: `ReviewService` (approved list, eligibility, create with verified-buyer + duplicate rules, D-080), `ReviewModerationService` (list, approve + recompute in one transaction, reject; D-082), `ReviewRepository`, validators; search `minRating` + `sort=rating` (D-084).
+- API: `ReviewsController` (`/api/products/{id}/reviews`, `/eligibility`) and `AdminReviewsController` (`/api/admin/reviews`, approve/reject) (D-081). `.http` flow extended with review + moderation steps (D-085).
+- Integration tests: service level (not delivered → 403, stranger → 403, duplicate → 409, parallel duplicates → exactly one stored, pending not public, approve/reject recompute 5 → 4.5, re-moderation 409, rating filter/sort) and HTTP (`ReviewApiTests`: 401/403/404/400/201/409, admin queue/approve, PDP + search show the rating). 142 backend tests green.
+- Frontend: `StarRating` (half stars, accessible label) on cards and PDP; PDP reviews section (summary, paginated approved list, verified-buyer form with zod schema, messages for not verified/pending/approved/rejected, sign-in link); search sidebar "N stars & up" + "Best rated" sort in the URL; admin "Reviews" tab (status filter, approve/reject, refreshes catalog caches). ES/EN keys at parity. 56 vitest tests; lint/build clean.
+- Not done: no live run against a running API/browser in this phase (covered by the HTTP tests with the SPA's payloads).
+
+## Next
+- All phases done. Recommended before delivery: a manual browser click-through on the prod stack (ES/EN, DOP/USD), including writing a review after a delivered order and approving it in the admin panel.
 
 ## Known issues / risks
 - Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.
@@ -87,6 +96,7 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - OpenAPI document has no Bearer security scheme yet (Scalar needs the token pasted manually); optional polish.
 - No .NET 10 SDK installed locally; .NET 11 SDK builds `net10.0` (D-001). The Docker build uses SDK 10.0.405 and compiles cleanly.
 - SQL Server is pinned by digest (16.0.4335.5); refresh the digest deliberately for security updates. Base images (sdk/aspnet/node/nginx) are pinned by patch tag.
-- The untracked empty migration `20261220125353_InitialMigration` gets compiled into local builds and the migrations bundle (it was applied as a no-op in the verification run); images built from a clean clone will not contain it. Delete it or commit it.
+- The empty migration `20261220125353_InitialMigration` was deleted (Phase 9). A local database where it was applied keeps an orphan row in `__EFMigrationsHistory`; it is harmless (EF only warns), or reset the local dev DB.
+- Admins cannot unpublish an approved review (domain allows moderation only from Pending); add a "hide" transition if moderation after publication is needed.
 - Next `docker compose up -d db` recreates the dev container once (image is now referenced by digest); data stays in the `mssql-data` volume.
 - The compose prod profile uses the SQL Server Developer edition by default (`MSSQL_PID`); a real production deployment needs a licensed/Express edition or managed SQL.

@@ -22,9 +22,9 @@ describe('parseSearchParams', () => {
 
   it('drops invalid values instead of sending them to the API', () => {
     const p = parseSearchParams(
-      new URLSearchParams('categoryId=nope&sort=rating&page=-2&minPrice=abc&vendor=x&brand=&inStock=1'),
+      new URLSearchParams('categoryId=nope&sort=bogus&minRating=5&page=-2&minPrice=abc&vendor=x&brand=&inStock=1'),
     );
-    expect(p).toMatchObject({ categoryId: undefined, sort: 'relevance', page: 1, minPrice: undefined, vendorIds: [], brands: [], inStock: false });
+    expect(p).toMatchObject({ categoryId: undefined, sort: 'relevance', minRating: undefined, page: 1, minPrice: undefined, vendorIds: [], brands: [], inStock: false });
   });
 
   it('swaps an inverted price range and dedupes brands', () => {
@@ -36,6 +36,14 @@ describe('parseSearchParams', () => {
     const query = `q=phone&categoryId=${CATEGORY}&minPrice=10&brand=A&brand=B&vendor=${CATEGORY}&inStock=true&sort=price_asc&page=3`;
     const parsed = parseSearchParams(new URLSearchParams(query));
     expect(parseSearchParams(toUrlQuery(parsed))).toEqual(parsed);
+  });
+
+  it('keeps the rating filter and sort through the URL and the API query', () => {
+    const parsed = parseSearchParams(new URLSearchParams('minRating=4&sort=rating'));
+    expect(parsed).toMatchObject({ minRating: 4, sort: 'rating' });
+    expect(toUrlQuery(parsed).toString()).toBe('minRating=4&sort=rating');
+    expect(toApiQuery(parsed).get('minRating')).toBe('4');
+    expect(toApiQuery(parseSearchParams(new URLSearchParams())).has('minRating')).toBe(false);
   });
 });
 

@@ -9,7 +9,7 @@ import { parseSearchParams, toUrlQuery } from '../../lib/searchParams';
 import { useCategories, useProductSearch } from './hooks';
 import { SearchFilters } from './SearchFilters';
 
-const SORTS: ProductSort[] = ['relevance', 'price_asc', 'price_desc', 'newest'];
+const SORTS: ProductSort[] = ['relevance', 'price_asc', 'price_desc', 'newest', 'rating'];
 
 function findCategory(nodes: CategoryNode[], id: string | undefined): CategoryNode | undefined {
   if (!id) return undefined;

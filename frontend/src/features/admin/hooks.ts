@@ -11,6 +11,7 @@ export const adminKeys = {
   metrics: ['admin', 'metrics'] as const,
   vendors: (status: string, page: number) => ['admin', 'vendors', status, page] as const,
   coupons: (page: number) => ['admin', 'coupons', page] as const,
+  reviews: (status: string, page: number) => ['admin', 'reviews', status, page] as const,
   settings: ['admin', 'settings'] as const,
 };
 

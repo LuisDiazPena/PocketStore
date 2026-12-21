@@ -17,6 +17,7 @@ public sealed class ProductSearchRequestValidator : AbstractValidator<ProductSea
         RuleFor(r => r.Brands).Must(b => b.Length <= 20).WithMessage("At most 20 brands.");
         RuleForEach(r => r.Brands).MaximumLength(Product.BrandMaxLength);
         RuleFor(r => r.VendorIds).Must(v => v.Length <= 20).WithMessage("At most 20 vendors.");
+        RuleFor(r => r.MinRating).InclusiveBetween(Review.MinRating, Review.MaxRating - 1);
         RuleFor(r => r.Sort).Must(s => s is null || ProductSort.All.Contains(s)).WithMessage("Unknown sort.");
         RuleFor(r => r.Page).ValidPage();
         RuleFor(r => r.PageSize).ValidPageSize();

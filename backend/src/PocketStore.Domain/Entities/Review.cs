@@ -13,6 +13,12 @@ public sealed class Review : Entity
     /// <summary>Maximum body length.</summary>
     public const int BodyMaxLength = 2000;
 
+    /// <summary>Lowest rating.</summary>
+    public const int MinRating = 1;
+
+    /// <summary>Highest rating.</summary>
+    public const int MaxRating = 5;
+
     private Review()
     {
         Title = Body = string.Empty;
@@ -53,7 +59,7 @@ public sealed class Review : Entity
         ProductId = Guard.NotEmpty(productId, nameof(ProductId)),
         UserId = Guard.NotEmpty(userId, nameof(UserId)),
         OrderItemId = Guard.NotEmpty(orderItemId, nameof(OrderItemId)),
-        Rating = rating is >= 1 and <= 5 ? rating : throw new DomainValidationException("Rating must be between 1 and 5."),
+        Rating = rating is >= MinRating and <= MaxRating ? rating : throw new DomainValidationException("Rating must be between 1 and 5."),
         Title = Guard.Required(title, nameof(Title), TitleMaxLength),
         Body = Guard.Required(body, nameof(Body), BodyMaxLength),
         Status = ReviewStatus.Pending,

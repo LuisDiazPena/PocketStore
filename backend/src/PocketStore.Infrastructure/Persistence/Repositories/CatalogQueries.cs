@@ -49,6 +49,11 @@ internal sealed class CatalogQueries(PocketStoreDbContext db) : ICatalogQueries
             query = query.Where(p => p.Variants.Any(v => v.IsActive && v.Stock > 0));
         }
 
+        if (request.MinRating is { } minRating)
+        {
+            query = query.Where(p => p.ReviewCount > 0 && p.AverageRating >= minRating);
+        }
+
         var facets = await BuildFacetsAsync(query, cancellationToken);
         if (request.Brands.Length > 0)
         {
@@ -65,6 +70,10 @@ internal sealed class CatalogQueries(PocketStoreDbContext db) : ICatalogQueries
         {
             ProductSort.PriceAsc => query.OrderBy(p => p.Variants.Where(v => v.IsActive).Min(v => v.Price)).ThenBy(p => p.Id),
             ProductSort.PriceDesc => query.OrderByDescending(p => p.Variants.Where(v => v.IsActive).Min(v => v.Price)).ThenBy(p => p.Id),
+            ProductSort.Rating => query
+                .OrderByDescending(p => p.AverageRating)
+                .ThenByDescending(p => p.ReviewCount)
+                .ThenBy(p => p.Id),
             ProductSort.Relevance when pattern is not null => query
                 .OrderBy(p => EF.Functions.Like(p.Name, pattern, LikeEscape) ? 0 : 1)
                 .ThenByDescending(p => p.CreatedAt)

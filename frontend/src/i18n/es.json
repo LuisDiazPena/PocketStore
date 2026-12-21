@@ -167,7 +167,11 @@
     "sort_price_desc": "Precio: mayor a menor",
     "sort_newest": "Más recientes",
     "empty": "Ningún producto coincide con tu búsqueda. Prueba quitando filtros.",
-    "error": "No se pudo cargar la búsqueda."
+    "error": "No se pudo cargar la búsqueda.",
+    "rating": "Valoración de clientes",
+    "anyRating": "Cualquier valoración",
+    "andUp": "o más",
+    "sort_rating": "Mejor valorados"
   },
   "product": {
     "soldBy": "Vendido por {{vendor}}",
@@ -413,6 +417,32 @@
     "usdRateHint": "Se usa para precios en USD y pedidos nuevos.",
     "shippingFee": "Envío por vendedor (RD$)",
     "freeShipping": "Envío gratis desde (RD$ por vendedor)",
-    "settingsNote": "Los cambios aplican a cotizaciones y pedidos nuevos; los pedidos realizados conservan sus valores."
+    "settingsNote": "Los cambios aplican a cotizaciones y pedidos nuevos; los pedidos realizados conservan sus valores.",
+    "reviewsTitle": "Reseñas",
+    "reviewStatus_Pending": "Pendiente",
+    "reviewStatus_Approved": "Aprobada",
+    "reviewStatus_Rejected": "Rechazada",
+    "confirmRejectReview": "¿Rechazar la reseña \"{{title}}\"? No se publicará."
+  },
+  "reviews": {
+    "starsLabel": "{{rating}} de 5 estrellas",
+    "starsOption_one": "{{count}} estrella",
+    "starsOption_other": "{{count}} estrellas",
+    "summary_one": "{{rating}} de 5 · {{count}} reseña",
+    "summary_other": "{{rating}} de 5 · {{count}} reseñas",
+    "writeTitle": "Escribe una reseña",
+    "rating": "Tu valoración",
+    "ratingRequired": "Elige una valoración de 1 a 5 estrellas.",
+    "title": "Título",
+    "body": "Tu reseña",
+    "submit": "Enviar reseña",
+    "signInLink": "Inicia sesión",
+    "signInText": "para reseñar un producto que hayas recibido.",
+    "notVerified": "Solo los clientes que han recibido este producto pueden reseñarlo.",
+    "existing_Pending": "¡Gracias! Tu reseña está pendiente de moderación.",
+    "existing_Approved": "¡Gracias! Tu reseña está publicada.",
+    "existing_Rejected": "Tu reseña no fue aprobada por los moderadores.",
+    "verified": "Compra verificada",
+    "loadError": "No se pudieron cargar las reseñas."
   }
 }

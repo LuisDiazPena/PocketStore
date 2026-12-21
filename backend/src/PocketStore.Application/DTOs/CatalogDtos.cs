@@ -39,7 +39,10 @@ public sealed record ProductSearchRequest
     /// <summary>Gets a value indicating whether only products with stock are returned.</summary>
     public bool InStock { get; init; }
 
-    /// <summary>Gets the sort key: relevance, price_asc, price_desc or newest.</summary>
+    /// <summary>Gets the minimum average rating (1–4, "N stars and up"); null shows every product.</summary>
+    public int? MinRating { get; init; }
+
+    /// <summary>Gets the sort key: relevance, price_asc, price_desc, newest or rating.</summary>
     public string? Sort { get; init; }
 
     /// <summary>Gets the 1-based page.</summary>
@@ -64,8 +67,11 @@ public static class ProductSort
     /// <summary>Newest first.</summary>
     public const string Newest = "newest";
 
+    /// <summary>Best rated first (average, then number of approved reviews).</summary>
+    public const string Rating = "rating";
+
     /// <summary>Gets all allowed sort keys.</summary>
-    public static IReadOnlyList<string> All { get; } = [Relevance, PriceAsc, PriceDesc, Newest];
+    public static IReadOnlyList<string> All { get; } = [Relevance, PriceAsc, PriceDesc, Newest, Rating];
 }
 
 /// <summary>A product card in search results and lists.</summary>
@@ -78,8 +84,8 @@ public static class ProductSort
 /// <param name="MainImageUrl">Main image URL, if any.</param>
 /// <param name="MinPrice">Cheapest active variant price (DOP).</param>
 /// <param name="InStock">Whether any active variant has stock.</param>
-/// <param name="AverageRating">Average rating (0 until Phase 9).</param>
-/// <param name="ReviewCount">Approved reviews (0 until Phase 9).</param>
+/// <param name="AverageRating">Average approved rating (0 without reviews).</param>
+/// <param name="ReviewCount">Approved reviews.</param>
 public sealed record ProductSummaryDto(
     Guid Id,
     string Slug,

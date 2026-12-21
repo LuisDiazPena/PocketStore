@@ -5,11 +5,13 @@ import { Link, useParams } from 'react-router';
 import { toApiError } from '../../api/errors';
 import type { ProductDetail } from '../../api/types';
 import { NotFoundPage } from '../../app/StaticPages';
+import { StarRating } from '../../components/catalog/StarRating';
 import { Alert } from '../../components/ui/Alert';
 import { Spinner } from '../../components/ui/Spinner';
 import { BuyBox } from './BuyBox';
 import { useProduct } from './hooks';
 import { ProductGallery } from './ProductGallery';
+import { ProductReviews } from './reviews/ProductReviews';
 
 function defaultVariantId(product: ProductDetail): string | undefined {
   return (product.variants.find((v) => v.isActive && v.stock > 0) ?? product.variants.find((v) => v.isActive) ?? product.variants[0])?.id;
@@ -41,7 +43,9 @@ function ProductView({ product }: { product: ProductDetail }) {
               {t('product.brand')}: {product.brand} ·{' '}
               <span>{t('product.soldBy', { vendor: product.vendor.storeName })}</span>
             </p>
-            <p className="mt-1 text-sm text-navy-700/70">{t('product.noReviews')}</p>
+            <a href="#pdp-reviews" className="mt-1 inline-block hover:underline">
+              <StarRating rating={product.averageRating} count={product.reviewCount} />
+            </a>
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">{t('product.variant')}: {variant?.label}</legend>
@@ -93,10 +97,7 @@ function ProductView({ product }: { product: ProductDetail }) {
           </Link>
         </div>
       </section>
-      <section aria-labelledby="pdp-reviews" className="rounded-lg bg-white p-4 shadow-sm">
-        <h2 id="pdp-reviews" className="text-lg font-semibold">{t('product.reviews')}</h2>
-        <p className="mt-1 text-sm text-navy-700">{t('product.noReviews')}</p>
-      </section>
+      <ProductReviews product={product} />
     </article>
   );
 }

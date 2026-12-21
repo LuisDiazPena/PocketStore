@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProductSearchParams, SearchFacets } from '../../api/types';
 import { Button } from '../../components/ui/Button';
-import { toggleValue } from '../../lib/searchParams';
+import { StarRating } from '../../components/catalog/StarRating';
+import { MIN_RATINGS, toggleValue } from '../../lib/searchParams';
 import { usePreferencesStore } from '../../stores/preferencesStore';
 import { usePublicSettings } from './hooks';
 
@@ -41,7 +42,7 @@ function FacetGroup({ legend, options, selected, onToggle }: {
 }
 
 /**
- * Sidebar filters: price range, brand, vendor and availability (§1). Prices are typed in the display
+ * Sidebar filters: price range, availability, rating, brand and vendor (§1). Prices are typed in the display
  * currency but stored in the URL in DOP, the API's currency.
  */
 export function SearchFilters({ params, facets, onChange }: SearchFiltersProps) {
@@ -83,6 +84,25 @@ export function SearchFilters({ params, facets, onChange }: SearchFiltersProps) 
           onChange={(e) => onChange({ ...params, inStock: e.target.checked, page: 1 })} />
         <span className="font-semibold">{t('search.inStockOnly')}</span>
       </label>
+      <fieldset>
+        <legend className="mb-1 font-semibold">{t('search.rating')}</legend>
+        <ul className="space-y-1">
+          {[undefined, ...MIN_RATINGS].map((r) => (
+            <li key={r ?? 'any'}>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="min-rating" checked={params.minRating === r} className="accent-accent-500"
+                  onChange={() => onChange({ ...params, minRating: r, page: 1 })} />
+                {r === undefined ? <span>{t('search.anyRating')}</span> : (
+                  <>
+                    <StarRating rating={r} />
+                    <span>{t('search.andUp')}</span>
+                  </>
+                )}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
       <FacetGroup legend={t('search.brand')} options={facets?.brands ?? []} selected={params.brands}
         onToggle={(v) => onChange({ ...params, brands: toggleValue(params.brands, v), page: 1 })} />
       <FacetGroup legend={t('search.vendor')} options={facets?.vendors ?? []} selected={params.vendorIds}

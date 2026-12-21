@@ -106,6 +106,25 @@ public sealed class Product : Entity
     /// <summary>Unlists the product; ordered products are deactivated instead of deleted.</summary>
     public void Deactivate() => IsActive = false;
 
+    /// <summary>Recomputes the rating summary from every approved review of this product.</summary>
+    /// <param name="approvedRatings">Ratings (1–5) of all approved reviews; empty resets the summary to 0.</param>
+    /// <exception cref="DomainValidationException">A rating is outside 1–5.</exception>
+    public void ApplyApprovedRatings(IReadOnlyCollection<int> approvedRatings)
+    {
+        ArgumentNullException.ThrowIfNull(approvedRatings);
+        if (approvedRatings.Any(r => r is < Review.MinRating or > Review.MaxRating))
+        {
+            throw new DomainValidationException($"Ratings must be between {Review.MinRating} and {Review.MaxRating}.");
+        }
+
+        ReviewCount = approvedRatings.Count;
+
+        // Stored as decimal(3,2); banker's rounding matches the rest of the domain.
+        AverageRating = ReviewCount == 0
+            ? 0m
+            : decimal.Round((decimal)approvedRatings.Sum() / ReviewCount, 2, MidpointRounding.ToEven);
+    }
+
     /// <summary>Adds a variant.</summary>
     /// <param name="spec">Variant data.</param>
     /// <returns>The new variant.</returns>

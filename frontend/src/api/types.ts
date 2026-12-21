@@ -123,7 +123,7 @@ export interface ProblemDetails {
 }
 
 /** Sort keys accepted by `GET /api/products` (D-040). */
-export type ProductSort = 'relevance' | 'price_asc' | 'price_desc' | 'newest';
+export type ProductSort = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'rating';
 
 /** Query of `GET /api/products`; arrays travel as repeated keys. */
 export interface ProductSearchParams {
@@ -134,6 +134,8 @@ export interface ProductSearchParams {
   brands: string[];
   vendorIds: string[];
   inStock: boolean;
+  /** "N stars and up" (1–4); undefined shows every product. */
+  minRating?: number;
   sort: ProductSort;
   page: number;
   pageSize: number;
@@ -218,6 +220,50 @@ export interface ProductDetail {
   images: ProductImage[];
   specifications: { key: string; value: string }[];
   variants: ProductVariant[];
+}
+
+/** Moderation state of a review. */
+export type ReviewStatus = 'Pending' | 'Approved' | 'Rejected';
+
+/** A review as shoppers see it; the author is first name + last-name initial. */
+export interface Review {
+  id: string;
+  productId: string;
+  rating: number;
+  title: string;
+  body: string;
+  authorName: string;
+  status: ReviewStatus;
+  createdAt: string;
+}
+
+/** `POST /api/products/{id}/reviews` body. */
+export interface CreateReviewRequest {
+  rating: number;
+  title: string;
+  body: string;
+}
+
+/** `GET /api/products/{id}/reviews/eligibility`: verified-buyer check. */
+export interface ReviewEligibility {
+  canReview: boolean;
+  hasDeliveredPurchase: boolean;
+  existingReviewStatus: ReviewStatus | null;
+}
+
+/** A review in the admin moderation queue. */
+export interface AdminReview {
+  id: string;
+  productId: string;
+  productName: string;
+  productSlug: string;
+  authorName: string;
+  authorEmail: string;
+  rating: number;
+  title: string;
+  body: string;
+  status: ReviewStatus;
+  createdAt: string;
 }
 
 /** `POST /api/account/addresses` body. */

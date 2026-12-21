@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<AdminService>();
         services.AddScoped<CouponService>();
         services.AddScoped<StoreSettingsService>();
+        services.AddScoped<ReviewService>();
+        services.AddScoped<ReviewModerationService>();
         return services;
     }
 }

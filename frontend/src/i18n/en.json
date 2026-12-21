@@ -167,7 +167,11 @@
     "sort_price_desc": "Price: high to low",
     "sort_newest": "Newest arrivals",
     "empty": "No products match your search. Try removing some filters.",
-    "error": "The search could not be loaded."
+    "error": "The search could not be loaded.",
+    "rating": "Customer rating",
+    "anyRating": "Any rating",
+    "andUp": "& up",
+    "sort_rating": "Best rated"
   },
   "product": {
     "soldBy": "Sold by {{vendor}}",
@@ -413,6 +417,32 @@
     "usdRateHint": "Used for USD prices and new orders.",
     "shippingFee": "Shipping fee per seller (RD$)",
     "freeShipping": "Free shipping from (RD$ per seller)",
-    "settingsNote": "Changes apply to new quotes and orders; placed orders keep the values they were placed with."
+    "settingsNote": "Changes apply to new quotes and orders; placed orders keep the values they were placed with.",
+    "reviewsTitle": "Reviews",
+    "reviewStatus_Pending": "Pending",
+    "reviewStatus_Approved": "Approved",
+    "reviewStatus_Rejected": "Rejected",
+    "confirmRejectReview": "Reject the review \"{{title}}\"? It will not be published."
+  },
+  "reviews": {
+    "starsLabel": "{{rating}} out of 5 stars",
+    "starsOption_one": "{{count}} star",
+    "starsOption_other": "{{count}} stars",
+    "summary_one": "{{rating}} out of 5 · {{count}} review",
+    "summary_other": "{{rating}} out of 5 · {{count}} reviews",
+    "writeTitle": "Write a review",
+    "rating": "Your rating",
+    "ratingRequired": "Choose a rating from 1 to 5 stars.",
+    "title": "Title",
+    "body": "Your review",
+    "submit": "Submit review",
+    "signInLink": "Sign in",
+    "signInText": "to review a product you have received.",
+    "notVerified": "Only customers who have received this product can review it.",
+    "existing_Pending": "Thanks! Your review is waiting for moderation.",
+    "existing_Approved": "Thanks! Your review is published.",
+    "existing_Rejected": "Your review was not approved by the moderators.",
+    "verified": "Verified purchase",
+    "loadError": "The reviews could not be loaded."
   }
 }

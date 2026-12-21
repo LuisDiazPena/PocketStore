@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { ProductSummary } from '../../api/types';
 import { useMoney } from '../../lib/useMoney';
 import { ProductImage } from './ProductImage';
+import { StarRating } from './StarRating';
 
 /** Props of {@link ProductCard}. */
 export interface ProductCardProps {
@@ -11,7 +12,7 @@ export interface ProductCardProps {
   action?: ReactNode;
 }
 
-/** Search/wishlist card: image, name, vendor, "from" price, availability and the rating placeholder (§1). */
+/** Search/wishlist card: image, name, vendor, "from" price, availability and the star rating. */
 export function ProductCard({ product, action }: ProductCardProps) {
   const { t } = useTranslation();
   const money = useMoney();
@@ -23,7 +24,7 @@ export function ProductCard({ product, action }: ProductCardProps) {
         <p className="text-xs text-navy-700">
           {product.brand} · {t('product.soldBy', { vendor: product.vendorName })}
         </p>
-        <p className="mt-1 text-xs text-navy-700/70">{t('product.noReviews')}</p>
+        <p className="mt-1"><StarRating rating={product.averageRating} count={product.reviewCount} /></p>
         <p className="mt-auto pt-2">
           <span className="text-xs text-navy-700">{t('product.from')} </span>
           <span className="text-lg font-semibold">{money(product.minPrice)}</span>

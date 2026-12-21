@@ -11,6 +11,7 @@
 @runId = 001
 @customerEmail = flow-{{runId}}@example.com
 @vendorEmail = vendor.tecnomundo@example.com
+@adminEmail = {{$processEnv POCKETSTORE_ADMIN_EMAIL}}
 
 ### Health
 GET {{baseUrl}}/health
@@ -174,6 +175,37 @@ Content-Type: application/json
 ### 14. Customer sees the order Completed with its timeline
 GET {{baseUrl}}/api/orders/{{order.response.body.$.id}}
 Authorization: Bearer {{token}}
+
+### 14a. Verified-buyer check (true once the vendor order is Delivered)
+@productId = {{product.response.body.$.id}}
+GET {{baseUrl}}/api/products/{{productId}}/reviews/eligibility
+Authorization: Bearer {{token}}
+
+### 14b. Review the product (created Pending; a second review returns 409)
+# @name review
+POST {{baseUrl}}/api/products/{{productId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rating": 5, "title": "Great sound", "body": "Arrived on time and sounds great." }
+
+### 14c. Admin login (env POCKETSTORE_ADMIN_EMAIL / POCKETSTORE_ADMIN_PASSWORD = Seed:AdminEmail / Seed:AdminPassword)
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{$processEnv POCKETSTORE_ADMIN_PASSWORD}}" }
+
+### 14d. Moderation queue
+GET {{baseUrl}}/api/admin/reviews?status=Pending
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 14e. Approve: recomputes the product's average rating and review count
+POST {{baseUrl}}/api/admin/reviews/{{review.response.body.$.id}}/approve
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 14f. Public approved reviews
+GET {{baseUrl}}/api/products/{{productId}}/reviews
 
 ### Vendor dashboard
 GET {{baseUrl}}/api/vendor/dashboard
