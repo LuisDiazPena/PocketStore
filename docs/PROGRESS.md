@@ -12,8 +12,8 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 | 5 | Frontend base | Done (2026-12-20) |
 | 6 | Shopping views | Done (2026-12-20) |
 | 7 | Vendor & Admin panels | Done (2026-12-20) |
-| 8 | Deployment & hardening | Next |
-| 9 | Reviews & ratings (optional) | Pending |
+| 8 | Deployment & hardening | Done (2026-12-20) |
+| 9 | Reviews & ratings (optional) | Next (optional) |
 
 ## Done
 ### Phase 1
@@ -67,16 +67,26 @@ Deadline: 2026-12-20 17:00 (America/Caracas).
 - Backend unchanged except new HTTP tests `PanelCrudTests` (3 tests). 126 backend tests green.
 - Not done: no live click-through against a running API in this phase (covered by the HTTP tests with the same payloads); no browser E2E.
 
-## Next (Phase 8)
-- Multi-stage non-root Dockerfiles (API, SPA via nginx), compose `prod` profile (API + SQL Server + nginx proxying `/api` with CSP), prod config via env (`.env.example` gains `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*`), pin the SQL Server CU tag, migrations bundle or flag, `dotnet list package --vulnerable` + `npm audit --omit=dev`, README (run + deploy).
+### Phase 8
+- `backend/Dockerfile` (sdk 10.0.405 → aspnet 10.0.16, non-root `app`): targets `api` and `migrator` (EF migrations bundle, connection passed with `--connection`). `frontend/Dockerfile` (node 24.24.0 build → nginx-unprivileged 1.31.7, uid 101) with `nginx/default.conf.template` (SPA fallback, `/api` proxy overwriting X-Forwarded-For, realip from `TRUSTED_PROXY_CIDR`, immutable assets) and `nginx/security-headers.conf` (§6 CSP, nosniff, DENY, referrer policy, HSTS only behind https).
+- Compose: dev `db` moved to profile `dev` (`docker compose up -d db` unchanged); profile `prod` = db-certs → sqlserver (digest-pinned, forced TLS 1.2, internal network) → db-init (non-sa logins, retries) → migrate → api (healthcheck) → web; `no-new-privileges` + `cap_drop: ALL` on our images; `deploy/sqlserver/` (gen-cert.sh, mssql.conf, init-db.sql). `.gitattributes` keeps LF for container scripts.
+- `.env.example` reorganized (prod vars, API vars, rate limits; DemoData false), README (run + deploy), CLAUDE.md commands.
+- Scans: `dotnet list package --vulnerable --include-transitive` → none; `npm audit --omit=dev` → 0.
+- Verified with `docker compose -p psverify --profile prod up` (generated throwaway credentials, torn down with `down -v`): SPA + deep links 200 with all headers, assets immutable, full .http flow through nginx (register → login cookie attrs → refresh 400 without header/200 with → address → search → PDP → cart → quote → card order → idempotent replay → vendor Preparing/Shipped/Delivered → Completed), customer → admin 403, auth 429 on the 6th call even with spoofed X-Forwarded-For, app login denied CREATE TABLE, api/web run as 1654/101; two `--force-recreate` restarts: certs kept, no migrations, 13 products (no seed duplicates). No browser E2E.
+
+## Next (Phase 9, optional)
+- Optional reviews & ratings (§5 Reviews) only if time allows; otherwise the delivery is Phases 1–8. Recommended first: a manual browser click-through on the prod stack (ES/EN, DOP/USD).
 
 ## Known issues / risks
 - Schedule: the 17:00 (Caracas) deadline passed during Phase 4 (finished ~18:00 Caracas). The user must decide whether to keep going; SCOPE CONTROL cuts apply.
-- `.env.example` was edited locally with real-looking credentials during Phase 5 and later restored to placeholders (matches HEAD; never committed). If any of those values were real, rotate them and keep them only in `.env`/user-secrets. The empty untracked migration `20261220125353_InitialMigration` is still left uncommitted (no-op; delete or keep).
+- `.env.example` was edited locally with real-looking credentials during Phase 5 and later restored to placeholders (matches HEAD; never committed). If any of those values were real, rotate them and keep them only in `.env`/user-secrets.
 - The auth rate limit (5/min per IP) also counts refresh: a signed-in user reloading more than ~5 times a minute gets 429 on the startup refresh and appears signed out.
-- Running the API needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands); `.env.example` must gain `Jwt__*`, `Cors__*`, `ReverseProxy__KnownNetworks__0`, `RateLimits__*` in Phase 8.
+- Running the API needs `Jwt:Key` in user-secrets (see CLAUDE.md Commands).
 - Local `dotnet run` against the compose DB failed with a SQL connection timeout (port 127.0.0.1:1433 reachable, DB healthy): the `ConnectionStrings:Default` user-secret probably does not match `.env` (host/port/password), or `localhost` resolves to IPv6 while compose binds 127.0.0.1 only. The agent cannot read secrets; re-run the user-secrets command from CLAUDE.md (now uses `127.0.0.1`).
 - No browser-level E2E test of the UI exists; a manual click-through in ES/EN and DOP/USD is recommended before delivery.
 - OpenAPI document has no Bearer security scheme yet (Scalar needs the token pasted manually); optional polish.
-- No .NET 10 SDK installed; .NET 11 SDK builds `net10.0` (D-001).
-- SQL Server image uses the floating `2022-latest` tag; pin a CU tag in Phase 8 (D-014).
+- No .NET 10 SDK installed locally; .NET 11 SDK builds `net10.0` (D-001). The Docker build uses SDK 10.0.405 and compiles cleanly.
+- SQL Server is pinned by digest (16.0.4335.5); refresh the digest deliberately for security updates. Base images (sdk/aspnet/node/nginx) are pinned by patch tag.
+- The untracked empty migration `20261220125353_InitialMigration` gets compiled into local builds and the migrations bundle (it was applied as a no-op in the verification run); images built from a clean clone will not contain it. Delete it or commit it.
+- Next `docker compose up -d db` recreates the dev container once (image is now referenced by digest); data stays in the `mssql-data` volume.
+- The compose prod profile uses the SQL Server Developer edition by default (`MSSQL_PID`); a real production deployment needs a licensed/Express edition or managed SQL.

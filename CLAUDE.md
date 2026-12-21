@@ -60,4 +60,6 @@ Keep this section updated as projects are created (build, test, migrate, run API
 - Frontend install: `cd frontend && npm ci`
 - Frontend lint/build/test: `cd frontend && npm run lint && npm run build && npm test`
 - Run web (dev, proxies `/api` to http://localhost:5080): `cd frontend && npm run dev` → http://localhost:5173
+- Prod stack (containers): fill `.env` from `.env.example`, then `docker compose --profile prod up -d --build` → http://localhost:8080 (see README "Deploy"); tear down a throwaway run with `docker compose -p <name> --profile prod down -v`
+- Vulnerability scans: `cd backend && dotnet list PocketStore.slnx package --vulnerable --include-transitive`; `cd frontend && npm audit --omit=dev`
 - Full HTTP flow: `backend/src/PocketStore.WebApi/PocketStore.http` (set env `POCKETSTORE_DEMO_PASSWORD` = `Seed:DemoPassword`; bump `@runId` per run)

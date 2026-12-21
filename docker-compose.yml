@@ -1,10 +1,25 @@
+# Dev:  docker compose up -d db          (SQL Server only, loopback port 1433)
+# Prod: docker compose --profile prod up -d --build   (see README "Deploy")
+
+x-sqlserver-image: &sqlserver-image
+  # Pinned by digest (SQL Server 2022, 16.0.4335.5, Ubuntu 22.04) so every deploy runs the same build.
+  mcr.microsoft.com/mssql/server:2022-latest@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
 services:
+  # ---------- dev ----------
   db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: ["dev"]
+    image: *sqlserver-image
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
     ports:
       # Bound to loopback so the dev database is never exposed on the network.
       - "127.0.0.1:1433:1433"
@@ -17,5 +32,156 @@ services:
       retries: 10
       start_period: 20s
 
+  # ---------- prod ----------
+  db-certs:
+    profiles: ["prod"]
+    image: *sqlserver-image
+    # Root only to own the fresh volume; the script hands the files to the SQL Server user.
+    user: "0"
+    entrypoint: ["/bin/sh", "/scripts/gen-cert.sh"]
+    volumes:
+      - ./deploy/sqlserver/gen-cert.sh:/scripts/gen-cert.sh:ro
+      - db-certs:/certs
+    network_mode: none
+
+  sqlserver:
+    profiles: ["prod"]
+    image: *sqlserver-image
+    # mssql-conf writes to mssql.conf, so it is copied in instead of mounted read-only.
+    entrypoint: ["/bin/bash", "-c", "cp /config/mssql.conf /var/opt/mssql/mssql.conf && exec /opt/mssql/bin/launch_sqlservr.sh /opt/mssql/bin/sqlservr"]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:-Developer}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+    volumes:
+      - mssql-prod-data:/var/opt/mssql
+      - db-certs:/etc/mssql-certs:ro
+      - ./deploy/sqlserver/mssql.conf:/config/mssql.conf:ro
+    networks: [data]
+    depends_on:
+      db-certs:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  db-init:
+    profiles: ["prod"]
+    image: *sqlserver-image
+    # Retries because after a restart the server answers before user databases finish recovery (Msg 904).
+    entrypoint:
+      - /bin/bash
+      - -c
+      - for i in 1 2 3 4 5 6 7 8 9 10; do /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -C -b -i /scripts/init-db.sql && exit 0; sleep 5; done; exit 1
+    environment:
+      # sqlcmd reads the password and the scripting variables from the environment (kept off the command line).
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:-}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:-}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+    volumes:
+      - ./deploy/sqlserver/init-db.sql:/scripts/init-db.sql:ro
+    networks: [data]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  migrate:
+    profiles: ["prod"]
+    <<: *hardening
+    build:
+      context: ./backend
+      target: migrator
+    image: pocketstore-migrator:local
+    environment:
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=PocketStore;User Id=pocketstore_migrator;Password=${DB_MIGRATOR_PASSWORD:-};Encrypt=True;ServerCertificate=/certs/mssql.pem"
+    volumes:
+      - db-certs:/certs:ro
+    networks: [data]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  api:
+    profiles: ["prod"]
+    <<: *hardening
+    build:
+      context: ./backend
+      target: api
+    image: pocketstore-api:local
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=PocketStore;User Id=pocketstore_app;Password=${DB_APP_PASSWORD:-};Encrypt=True;ServerCertificate=/certs/mssql.pem"
+      Jwt__Key: ${Jwt__Key:-}
+      Jwt__Issuer: ${Jwt__Issuer:-PocketStore}
+      Jwt__Audience: ${Jwt__Audience:-PocketStore.Web}
+      Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      # Only the nginx container may set X-Forwarded-For/Proto (D-050).
+      ReverseProxy__KnownNetworks__0: 172.30.10.10/32
+      Database__MigrateOnStartup: "false"
+      Seed__AdminEmail: ${Seed__AdminEmail:-}
+      Seed__AdminPassword: ${Seed__AdminPassword:-}
+      Seed__DemoPassword: ${Seed__DemoPassword:-}
+      Seed__DemoData: ${Seed__DemoData:-false}
+      RateLimits__GlobalPerMinute: ${RateLimits__GlobalPerMinute:-100}
+      RateLimits__AuthPerMinute: ${RateLimits__AuthPerMinute:-5}
+      RateLimits__CheckoutPerMinute: ${RateLimits__CheckoutPerMinute:-10}
+    volumes:
+      - db-certs:/certs:ro
+    networks:
+      data: {}
+      edge:
+        ipv4_address: 172.30.10.20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The runtime image has no curl; bash's /dev/tcp is enough for a status-line check.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    profiles: ["prod"]
+    <<: *hardening
+    build:
+      context: ./frontend
+    image: pocketstore-web:local
+    environment:
+      API_UPSTREAM: api:8080
+      TRUSTED_PROXY_CIDR: ${TRUSTED_PROXY_CIDR:-127.0.0.1/32}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    networks:
+      edge:
+        ipv4_address: 172.30.10.10
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  # nginx <-> API. Fixed addresses so the API trusts forwarded headers from nginx only.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  # API/migrations <-> SQL Server; no route to the outside world.
+  data:
+    internal: true
+
 volumes:
   mssql-data:
+  mssql-prod-data:
+  db-certs:
